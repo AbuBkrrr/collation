@@ -52,10 +52,14 @@
       if (W.ward && o.ward != W.ward) continue;
       (m.get(key(o)) || m.set(key(o), []).get(key(o))).push(o);
     }
-    const g = [...m.values()].map((all) => {
+    // one tile per STREAMING observer (a polling unit with three phones live shows three pictures);
+    // a unit with nobody streaming shows a single tile saying why
+    const g = [];
+    for (const all of m.values()) {
       all.sort((a, b) => rank(a) - rank(b));
-      return { rep: all[0], all };
-    });
+      const live = all.filter((o) => o.streaming);
+      (live.length ? live : [all[0]]).forEach((o) => g.push({ rep: o, all }));
+    }
     g.sort(
       (a, b) =>
         (W.liveFirst ? rank(a.rep) - rank(b.rep) : 0) ||
@@ -71,7 +75,7 @@
       k = kindOf(o);
     return `<div class="wt wt-${k}" data-code="${esc(o.code)}" onclick="Wall.open(this.dataset.code)" title="Click to expand"><div class="wslot"></div><div class="wph">${TEXT[k]}</div><span class="wb">${LABEL[k]}</span>${
       k == "live" ? `<button class="wm" data-code="${esc(o.code)}" title="Sound is off — click to listen" onclick="event.stopPropagation();Wall.mute(this.dataset.code)">🔇</button>` : ""
-    }<div class="wl"><b>PU ${esc(o.pu)}</b> ${esc(o.pu_name || "")}<span>${esc(o.ward || "")}${g.all.length > 1 ? " · " + g.all.length + " observers" : ""}</span></div></div>`;
+    }<div class="wl"><b>PU ${esc(o.pu)}</b> ${esc(o.pu_name || "")}<span>${esc(o.ward || "")}${g.all.length > 1 ? " · " + esc(o.name || o.code.slice(-9)) + " (" + g.all.length + " observers)" : ""}</span></div></div>`;
   };
 
   W.view = () => {
@@ -85,7 +89,7 @@
       live = G.filter((g) => g.rep.streaming).length,
       req = G.filter((g) => !g.rep.streaming && g.rep.live_req).length,
       opt = (v, cur, l) => `<option value="${esc(v)}" ${v == cur ? "selected" : ""}>${esc(l ?? v)}</option>`;
-    return `<div class="card"><div class="card-header"><h3><i class="fas fa-table-cells"></i> Multi-screen · ${G.length} polling unit${G.length == 1 ? "" : "s"}</h3>
+    return `<div class="card"><div class="card-header"><h3><i class="fas fa-table-cells"></i> Multi-screen · ${new Set(G.map((g) => key(g.rep))).size} polling unit${new Set(G.map((g) => key(g.rep))).size == 1 ? "" : "s"} · ${G.length} screen${G.length == 1 ? "" : "s"}</h3>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill g">${live} live</span><span class="pill a">${req} requested</span><span class="pill s">${G.length - live - req} not streaming</span></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
         <select class="fi" style="width:auto;margin:0" onchange="Wall.set('lga',this.value)"><option value="">All LGAs</option>${lgas.map((l) => opt(l, W.lga)).join("")}</select>
