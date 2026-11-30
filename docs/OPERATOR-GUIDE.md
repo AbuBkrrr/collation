@@ -253,6 +253,14 @@ On a live feed, hold **Hold to talk**. The **observer** hears you on their phone
 
 The Situation Room hears the Command Center when it has the same observer's feed open.
 
+### The multi-screen wall
+
+The **Multi-screen** tab (Command Center and Situation Room) shows **every polling unit of a ward or LGA at once**: units that are streaming play live in small tiles (red **LIVE** badge, shown first), the others show why they are quiet — **Offline**, **Requested**, or **No phone** (no one has signed in with that code yet). Choose the LGA and ward at the top, and how many tiles per page (only the tiles on the page connect for live video, so a big LGA stays light).
+
+- **All sound is off.** Click 🔇 on a tile to listen to that one; **Mute all** turns everything off again.
+- **Click a tile to expand it:** a large picture with **Sound**, **Hold to talk** (to the observer and the other dashboard), **Request / End live video**, the unit's latest figures, and buttons for any other observer at the same polling unit. **Esc** closes it.
+- **Request live from offline units** asks every offline observer phone in the current view to start its camera.
+
 ## 5a. Share a live view with people outside the system
 
 Use this for party leadership, a partner organisation, a media desk or a war-room screen — people who

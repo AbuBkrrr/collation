@@ -144,6 +144,7 @@ const A = {
   },
 };
 function logout() {
+  window.Wall?.stopAll();
   sessionStorage.removeItem("t");
   Object.keys(A.pcs).forEach(A.unwatch);
   location.reload();
@@ -456,21 +457,24 @@ vv.style.cssText = "width:100%;height:100%;object-fit:cover";
 // every sound this dashboard plays (the observer, and the other dashboard's voice) is muted while we hold to talk
 function applyMute() {
   vv.muted = !!A.talking || !LISTEN;
+  // the multi-screen wall's expanded picture keeps its own sound switch (el._mute)
+  if (A.talkEl && A.talkEl !== vv) A.talkEl.muted = !!A.talking || !!A.talkEl._mute;
   document.querySelectorAll("audio[data-ic]").forEach((e) => (e.muted = !!A.talking || !LISTEN));
 }
-async function pttDown() {
-  if (!SEL) return;
+async function pttDown(code = SEL, el = vv) {
+  if (!code) return;
   if (A.busy) return toast("🔇 Another dashboard is speaking — wait for them to finish");
-  if (!A.pcs[SEL]?.talk) await A.watch(SEL, vv, true).catch(() => {});
-  const c = A.pcs[SEL];
+  if (!A.pcs[code]?.talk) await A.watch(code, el, true).catch(() => {});
+  const c = A.pcs[code];
   if (!c?.talk) return;
   A.talking = true;
+  A.talkEl = el;
   applyMute();
   c.setMic(true);
   document.getElementById("pttb")?.classList.add("btn-danger");
 }
-function pttUp() {
-  const c = A.pcs[SEL];
+function pttUp(code = SEL) {
+  const c = A.pcs[code];
   if (c?.talk) c.setMic(false);
   A.talking = false;
   applyMute();
@@ -483,6 +487,14 @@ function toggleListen() {
   const b = document.getElementById("listenb");
   if (b) b.innerHTML = LISTEN ? '<i class="fas fa-volume-high"></i> Sound on' : '<i class="fas fa-volume-xmark"></i> Sound off';
   toast(LISTEN ? "🔊 Sound on — observer and intercom" : "🔇 Sound off — use this (or headphones) when the observer or another dashboard is in the same room as this PC");
+}
+// the multi-screen wall: every polling unit of a ward / LGA at once (loaded the first time the tab is opened)
+function cWall() {
+  if (!window.Wall) {
+    loadScript("/shared/wall.js").then(() => TAB == "wall" && render());
+    return '<div class="card muted">Loading the multi-screen view…</div>';
+  }
+  return Wall.view();
 }
 function cardFeed(ro) {
   const o = DATA.obs.find((x) => x.code == SEL);
@@ -921,6 +933,7 @@ function render() {
   if (s && SEL) s.appendChild(vv);
   stackTables();
   mapMount();
+  if (window.Wall) Wall.mount();
   if ($("#collSlot") && DATA.collKey !== collKey()) loadColl();
 }
 // which door this is, in big letters, with one-tap links to the others — and no browser autofill from another portal
