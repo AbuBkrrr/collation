@@ -146,6 +146,7 @@ const A = {
 function logout() {
   window.Wall?.stopAll();
   sessionStorage.removeItem("t");
+  try { localStorage.removeItem("ob_cache"); } catch {}
   Object.keys(A.pcs).forEach(A.unwatch);
   location.reload();
 }

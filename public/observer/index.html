@@ -943,9 +943,16 @@ ${CORR ? `<div class="correction-controls"><input id="mi" type="number" inputmod
           OB = me.obs;
           CC = me.cc;
           CFG = await A.get("config");
-        } catch {
-          sessionStorage.removeItem("t");
-          return loginV();
+          try { localStorage.setItem("ob_cache", JSON.stringify({ OB, CC, CFG, t: A.tok })); } catch {}
+        } catch (e) {
+          // no signal: keep the session and open from what this phone remembers (a real sign-out/401 is handled by A.f)
+          let c = null;
+          try { c = JSON.parse(localStorage.getItem("ob_cache") || "null"); } catch {}
+          if (e instanceof TypeError && c && c.OB && c.t == A.tok) ({ OB, CC, CFG } = c);
+          else {
+            if (!(e instanceof TypeError)) sessionStorage.removeItem("t");
+            return loginV();
+          }
         }
         A.role = "obs";
         A.ws((m) => {
