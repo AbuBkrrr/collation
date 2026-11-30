@@ -149,6 +149,11 @@ function logout() {
   Object.keys(A.pcs).forEach(A.unwatch);
   location.reload();
 }
+// copying to the clipboard can be refused by the browser; that must never become an error on the page
+try {
+  const cw = navigator.clipboard.writeText.bind(navigator.clipboard);
+  navigator.clipboard.writeText = (t) => cw(t).catch(() => {});
+} catch {}
 // ---------- state ----------
 let CFG,
   ME,
