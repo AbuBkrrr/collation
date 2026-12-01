@@ -6,12 +6,9 @@
     <title>Command Center · My Collation Center</title>
     <link
       rel="stylesheet"
-      href="/vendor/fa/css/all.min.css"
+      href="/shared/fa-lite.css"
     />
-    <link
-      href="/shared/fonts.css"
-      rel="stylesheet"
-    />
+    <script>/* slow links (2G/3G, data saver) keep the system font; fast links fetch the nicer fonts after the app is up */(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType)))return;addEventListener("load",function(){setTimeout(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="/shared/fonts.css";document.head.appendChild(l)},4000)})})()</script>
     <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="/shared/style.css" />
   </head>
