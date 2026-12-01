@@ -6,7 +6,7 @@ const fs = require("fs"),
   { chromium } = require("playwright");
 const DOCS = path.join(__dirname, "..", "docs");
 const GUIDES = [
-  ["OPERATOR-GUIDE.md", "My-Situation-Room-Operator-Manual.pdf", "Command Centre Operator Manual"],
+  ["OPERATOR-GUIDE.md", "My-Situation-Room-Operator-Manual.pdf", "Command Center Manual"],
   ["ADMIN-GUIDE.md", "My-Situation-Room-Administrator-Manual.pdf", "Platform Administrator Manual"],
 ];
 const css = `@page{size:A4;margin:18mm 16mm 18mm}body{font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;font-size:10.5pt;line-height:1.55;color:#1f2937}
@@ -15,12 +15,13 @@ h1{font-size:20pt;color:#1a365d;margin:0 0 10px}h2{font-size:14pt;color:#1a365d;
 p,ul,ol{margin:0 0 9px}ul,ol{padding-left:20px}li{margin:3px 0}code{font-family:"JetBrains Mono",Consolas,monospace;background:#edf2f7;padding:1px 5px;border-radius:4px;font-size:9pt}
 pre{background:#f7fafc;border:1px solid #e2e8f0;padding:9px 11px;border-radius:8px;white-space:pre-wrap;break-inside:avoid}pre code{background:none;padding:0}
 blockquote{border-left:4px solid #d69e2e;background:#fffaf0;padding:8px 12px;margin:0 0 10px;border-radius:0 6px 6px 0;break-inside:avoid}blockquote p{margin:0}
+img{display:block;max-width:100%;border:1px solid #cbd5e0;border-radius:8px;margin:8px 0 14px;break-inside:avoid}
 table{border-collapse:collapse;width:100%;margin:0 0 12px;break-inside:avoid}th,td{border:1px solid #e2e8f0;padding:6px 8px;text-align:left;font-size:9.5pt;vertical-align:top}th{background:#f7fafc}hr{display:none}`;
 (async () => {
   fs.mkdirSync(path.join(DOCS, "pdf"), { recursive: true });
   const b = await chromium.launch();
   for (const [md, pdf, title] of GUIDES) {
-    const body = marked.parse(fs.readFileSync(path.join(DOCS, md), "utf8")).replace(/<h1[^>]*>.*?<\/h1>/s, "");
+    const body = marked.parse(fs.readFileSync(path.join(DOCS, md), "utf8")).replace(/src="img\/([^"]+)"/g, (_, f) => `src="data:image/png;base64,${fs.readFileSync(path.join(DOCS, "img", f)).toString("base64")}"`).replace(/<h1[^>]*>.*?<\/h1>/s, "");
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${css}</style></head><body><div class="cover"><div class="k">My Situation Room</div><h1>${title}</h1><p>Election observation &amp; real-time collation</p><div class="f">An AI Brains Ventures production</div></div>${body}</body></html>`;
     const p = await b.newPage();
     await p.setContent(html, { waitUntil: "load" });

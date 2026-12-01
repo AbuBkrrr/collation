@@ -1,325 +1,303 @@
-# Command Centre Operator Manual — My Situation Room
+# Command Center Manual — My Situation Room
 
-This guide is for **you, the client**: the organisation running a Command Centre to observe an
-election. It covers everything, step by step — setting up your rooms, your observers, watching the
-field live, collating results, resolving disputes, and exporting your evidence.
+This guide is for **you, the Command Center administrator**: the person who runs the Command Center for
+your organisation during an election. It walks you through the whole job, step by step — signing in,
+setting up your Situation Rooms, your collation officers and your observers, watching the field live,
+collating and defending results, and exporting your evidence.
 
-> **Your operation is private.** No other Command Centre can see your rooms, observers, map, video,
-> audio, photos, messages or audit trail — isolation is enforced in the database itself. The one
-> thing that may be combined is **vote counts**: where the platform administrator has enabled it,
-> Global Collation adds up the figures of all Command Centres in the same state (section 6).
+> **Your operation is private.** No other Command Center can see your rooms, observers, map, video,
+> audio, photos, messages or audit trail. The one thing that may be combined is **vote counts**, on the
+> Global Collation screen (section 8).
 
 ---
 
-## The structure you'll build
+## The structure you will build
 
 ```
-Your Command Centre  (you)
-   └── Situation Rooms   (one per LGA / area — each has a supervisor)
-          └── Observers  (field agents, two per polling unit)
+Your Command Center  (you)
+   └── Situation Rooms   (one per LGA or area — each run by a supervisor)
+          ├── Collation Officers   (ward, LGA and state level)
+          └── Observers            (field agents, two per polling unit)
 ```
 
-- **You** create Situation Rooms and extra operators.
-- **A Situation Room supervisor** logs into their room and creates **observer codes** for their area.
-- **Observers** install the app, lock it to their phone, and report from their polling unit.
+| You do | Others do |
+|---|---|
+| Create Situation Rooms and name their LGA officers | Supervisors create observer codes in their room |
+| Watch the whole operation live | Observers report from the polling unit |
+| Review results and settle disputes | Collation officers confirm figures up the chain |
+| Broadcast, export and audit | |
 
 ---
 
 ## 1. Signing in
 
-1. Open the login link from your invite — **`https://mysituationroom.com.ng/command/`**.
-2. Choose **Command Centre**, enter your **operator name** and **passcode** (from the invite).
-   - **Or scan the QR code** on your invite: with your phone camera, or with **Scan QR code instead** on the
-     sign-in screen. It fills in the details and signs you in.
-3. First thing: go to **App Settings → change your passcode** to something only you know.
+![Command Center sign-in](img/01-signin.png)
+
+1. Open the link on your invite — `https://mysituationroom.com.ng/command/`.
+2. Enter your **operator name** and **passcode**, or scan the **QR code** on your invite (with the phone
+   camera or the **Scan QR code instead** button) to sign in at once.
+3. First thing: open **App Settings** and change your passcode to one only you know.
 
 ### Turn on two-step login (do this)
-In **App Settings**, enable **two-step login** and scan the QR code with Google Authenticator or
-Authy. From then on each login also needs the 6-digit code. This protects your command even if your
-passcode leaks.
+In **App Settings**, enable **two-step login** and scan the QR code with Google Authenticator or Authy.
+From then on each sign-in also needs the 6-digit code, which protects your command even if the passcode leaks.
 
-### Add more operators (optional)
-In **App Settings** you can add colleagues as operators of *your* Command Centre — each gets their
-own name and passcode, and can enable their own two-step login. You can disable or reset any of them.
-If someone loses their authenticator phone, clear their two-step login so they can re-enrol.
+### Add more operators
+In **App Settings** you can add colleagues as operators of *your* Command Center. Each gets their own name
+and passcode and can switch on their own two-step login. You can disable or reset any of them; if someone
+loses their authenticator phone, clear their two-step login so they can enrol again.
+
+### Dark / light mode
+The round button at the bottom-right switches mode. It is remembered on that device.
 
 ---
 
-## 2. Create your Situation Rooms
+## 2. The screen at a glance
 
-A Situation Room is one area of responsibility — usually one LGA. **Situation Rooms** tab:
+The tabs along the top are your whole toolkit:
+
+| Tab | What it is for |
+|---|---|
+| **Situation Rooms** | Create and manage your rooms, officers and passcodes (section 3–4) |
+| **Observers & Map** | See every observer on the map, request live video, talk back (section 6) |
+| **Multi-screen** | A wall of live tiles for every polling unit (section 7) |
+| **Global Collation** | The running tally, by LGA, ward and polling unit (section 8) |
+| **Results Review** | Check figures, resolve disputes, see EC8A photos (section 9) |
+| **Broadcast** | Message rooms or observers, send alerts (section 11) |
+| **Export & Archive** | Download your data (section 13) |
+| **Contacts** | Your directory of people (section 12) |
+| **Radio** | Monitor radio from listening posts (section 10) |
+| **Share Live View** | Give outsiders a read-only live view (section 6a) |
+| **Audit Log** | Your accountability trail (section 14) |
+| **App Settings** | Passcode, two-step login, operators |
+| **Help** | This manual, with a **Download PDF** button |
+
+---
+
+## 3. Create your Situation Rooms
+
+A Situation Room is one area of responsibility — usually one LGA — run by a supervisor.
+
+![Create Situation Room form](img/02-rooms.png)
 
 ### One room at a time — choose the election
 
-**Situation Rooms** tab → **Create Situation Room**. The first drop-down is **the election the room is for**,
-grouped by **type of election**:
+**Situation Rooms** tab → **Create Situation Room**. The first drop-down is the election the room is for:
 
 | Type of election | Choose | Covers | You pick |
 |---|---|---|---|
-| **LGA** | **LGA Chairman** | exactly one LGA | one LGA (round buttons) |
-| **State** | **Governor** | the whole state | nothing — no LGAs to choose |
-| **Federal** | **Presidential** | the whole state | nothing — no LGAs to choose |
-| **Federal** | **Senator** (senatorial district) | several LGAs | tick each LGA in the district |
-| **Federal** | **House of Reps** (federal constituency) | several LGAs | tick each LGA in the constituency |
+| LGA | **LGA Chairman** | exactly one LGA | the LGA |
+| State | **Governor** | the whole state | nothing |
+| Federal | **Presidential** | the whole state | nothing |
+| Federal | **Senator** (senatorial district) | several LGAs | tick each LGA in the district |
+| Federal | **House of Reps** (federal constituency) | several LGAs | tick each LGA in the constituency |
 | Other | **Custom zone** | any LGAs | tick the ones you want |
 
-The form shows **Type of election: LGA / State / Federal** under the drop-down. Choose the state (it is fixed if
-your Command Centre belongs to one state), then — for LGA, Senator, Reps and zones — pick the LGAs. If a state's LGA
-list has not been loaded, type the LGA names separated by commas. Name the room (or leave it blank for an
-automatic name such as "Governorship — Kano"), add the operator, and press **Create Room**.
+The state is fixed if your Command Center belongs to one state. If the LGA list is not loaded, type the LGA
+names separated by commas. Name the room (or leave it blank for an automatic name such as "Governorship — Kano"),
+type the operator, and press **Create Room**.
 
-A room can issue observer codes **only in its LGAs** (a Governor or Presidential room: anywhere in its state).
+**Every LGA room needs its LGA Collation Officer.** Type the officer's name (and phone) in the same form; the
+room cannot be created without one (section 4).
+
+New rooms start **inactive**: press **Activate** on the room's row before the supervisor can sign in.
 
 **Elections are kept apart.** The same polling unit votes in several elections, so each room's observers report
-**that election only**. Figures from different elections are never reconciled against each other and never
-added together by accident: on **Global Collation** and **Results Review** pick the **CONTEST** (LGA Chairman,
-Governorship, Presidential, Senate, House of Reps) to see one election at a time — if you leave it on *All* and
-more than one election exists, the screen warns you that the totals mix elections. A room's own *Whole LGA /
-Whole zone / Whole state* view adds up only rooms of **its own election**.
+*that election only*. On **Global Collation** and **Results Review** pick the **CONTEST** to see one election at a
+time; if you leave it on *All* and more than one election exists, the screen warns you that the totals mix elections.
 
 ### All LGAs at once (fast setup)
-Use **One room per LGA** to create a room for every LGA in your state in one click, then download the
-CSV of room IDs + passcodes, and a second file — a **QR sheet** (`…-QR.html`) with one sign-in card
-per room. Open that file to view, print or save as PDF. This is the quickest way to stand up a whole state.
 
-### Managing a room (buttons on each row)
-- **Rename** — change its display name.
-- **New passcode** — reset that room's passcode (the old one stops working); the new one shows once.
-- **Suspend** — temporarily stop the room (its observers can't report); **Activate** to resume.
+Under **One room per LGA**, press **Create a room for every LGA** to stand up a whole state in one click. The
+button asks for each LGA's officer (LGA, name, phone — one per line). You then download a CSV of room IDs and
+passcodes and a **QR sheet** with one sign-in card per room, ready to print.
+
+### The room list
+
+![Situation Room list](img/02b-room-list.png)
+
+Every row has buttons:
+
+- **Sign-in** — shows the room's sign-in card and QR again, to print or copy.
+- **Officer** — the room's LGA Collation Officer (section 4).
+- **Rename**, **New passcode** (the old one stops working; the new one shows once).
+- **Suspend / Activate** — pause a room, or bring it online.
 - **Deactivate** — take the room offline at the end of the day.
-- **Drill** — open a **read-only** view *inside* that room (its map, observers, collation, radio) so
-  you can watch a single area without leaving the Command Centre.
+- **Drill** — a read-only view *inside* that room (its map, observers, collation, radio) without leaving your Command Center.
+- **Delete** — remove a room created by mistake or twice (see "Fixing mistakes", section 5).
 
-### Reset & download ALL passcodes
-In the Situation Rooms header, **Reset & download all passcodes** generates a fresh passcode for
-every room and downloads **two files**: a CSV (`room_id, room_name, lga, passcode, login_url,
-qr_sign_in_link`) and a **QR sheet** (`Situation-Room-sign-in-sheets-QR.html`) with one QR card per
-room. The QR codes are in the second file — open it in your browser and print it. (It resets them, so use it once when you're ready to distribute.)
+**Reset & download all passcodes** (top of the list) issues a fresh passcode for every room and downloads the CSV
+and the QR sheet. It resets everything, so use it once, when you are ready to distribute.
 
----
+### What your supervisors do (share this with them)
 
-## 3. How a Situation Room supervisor works (share this part with them)
+Supervisors sign in at `https://mysituationroom.com.ng/room/` (or the Situation Room Android app) with the
+**Room ID and passcode**, or by scanning their QR card. In their room they:
 
-Your supervisors use the **Situation Room app** (download from the landing page) or the browser.
-
-1. Open **`https://mysituationroom.com.ng/room/`** (or the Situation Room Android app, entering the
-   site address once).
-2. Sign in with the **Room ID** and **passcode** you gave them — or just **scan the QR code** on their
-   card (phone camera, or the **Scan QR code** button).
-
-   > **In the Android app the very first screen asks for the web address, not the passcode.** Tap
-   > **Scan QR code** and scan the card (it sets the address and signs in), or leave the address as
-   > `mysituationroom.com.ng` and tap **Connect**; the Room ID and passcode are typed on the *next* screen.
-3. They then:
-   - **Create observer codes** for their area (section 4),
-   - watch their observers on the **map**, request **live video**,
-   - see their **collation** and **results**, and the **radio** monitor,
-   - resolve **disputes** for their polling units.
+1. **Generate observer codes** for their LGAs — in **Observer Manager**, tick the LGAs, wards and polling units,
+   choose observers per polling unit (2 recommended) and press **Generate**. Each ward in the batch needs a named
+   **Ward Collation Officer**, typed in the same step.
+2. Print the observer **QR cards** (or download the list) and hand them out.
+3. Watch their observers on the map, request live video, and see their own collation, results and radio.
 
 A supervisor only ever sees their own room.
 
 ---
 
-## 4. Add observers (done inside a Situation Room)
+## 4. Collation Officers — the reporting chain
 
-Observer codes are created **in the room**, by its supervisor, so each code is tied to the right area. Do a
-whole batch at once:
+Information flows up a clear chain:
 
-1. In the Situation Room open **Observer Manager** → **Generate observer codes**.
-2. **Tick the LGAs** the batch is for (a room covering Rogo and Karaye shows both; tick one, both, or use *all*).
-   Everything under a ticked LGA starts ticked — its **wards** and **polling units** — so you only **untick** what
-   you do not want. *all / none* links speed this up for LGAs, wards and polling units.
-3. Choose **Observers per polling unit** (2 is recommended: two independent witnesses make a result trustworthy).
-   The screen shows the total: for example *18 polling units → 36 new codes*. Units that already have observers
-   only get what is missing, so you can safely run it again.
-4. Press **Generate**. A window offers **Print QR cards** (one card per observer to hand out) and **Download
-   list** (a spreadsheet of the codes).
-5. **Names are optional.** Type each observer's name in the **Name** box of the Observers list whenever you have
-   it — it saves as you leave the box.
+| Level | Who | What they do |
+|---|---|---|
+| 1 | **Command Center** (you) | Overall monitoring, supervision and coordination |
+| 2 | **LGA** — Situation Room + **LGA Collation Officer** | Supervises all the wards of the LGA |
+| 3 | **Ward** — **Ward Collation Officer** | Coordinates the polling units of the ward |
+| 4 | **Observers** | Gather and submit verified tallies, EC8A, video, GPS |
 
-To add a single observer by typing the LGA, ward and polling unit, open **Add one observer by typing the details**.
-Registered voters for each unit come from the polling-unit list automatically.
+A **State Collation Officer** (STATE tag) oversees all LGAs. A Command Center with no state chosen — for example
+a presidential contest — also has a **Federal Collation Officer** (FEDERAL tag). Every officer carries a coloured
+tag — **WARD, LGA, STATE or FEDERAL** — on lists, sign-in cards and in the officer app.
 
-### The observer's first login (they do this)
-1. Install the **Observer app** from `/download/app` (or open `/observer/`).
-2. **Scan the QR card** (it connects the app and fills in the code), or enter the **site address**
-   when asked (once) and type the **code**. Then they choose a **PIN**.
-3. The code **locks to that phone**. If they switch phones, the code won't work until you reset it.
+**Nothing is created without its supervisor:** an LGA room needs its LGA officer, and a ward cannot have observer
+codes until it has its Ward Officer.
 
-### Who a Situation Room is for
+### Finding and managing officers
 
-When you create a room, choose its type: **LGA Chairman** (exactly one LGA), **Senator** (a senatorial
-district), **House of Reps** (a federal constituency) or a **custom zone** — for the last three, tick
-only the LGAs that zone covers. The room can issue observer codes and see results **only** in those
-LGAs, and its **Whole zone** collation view adds up every room covering them.
+- **Officer sign-ins** (top of the Situation Rooms list) lists every officer with their code and passcode, and prints
+  or copies every QR card at once.
+- The **Officer** button on a room or observer row opens that officer's page: name, phone, area, status, how many
+  figures they have confirmed, and their sign-in card with QR.
+- From there you can **Reset passcode**, **Archive** (they can no longer sign in; nothing is deleted, and they can
+  be restored) or **Delete** (permanent; you type DELETE to confirm).
 
-### What the observer does on election day (tell them this)
-- **Tallies add up.** Each figure they say ("APC 251") or type is **added to that party's running
-  total** — so they can enter results in parts. To fix a mistake they tap the party's row and set the
-  correct total; entry never locks, so they can keep adding figures all day.
-- **Voice typing: say, confirm, send.** With the mic on, the observer says a party and its figures —
-  "APC 20", "PDP 20", "APC 30", "APC 50". The party named is brought forward, and figures for it add
-  up (20 + 30 + 50 = 100). The app shows the staged totals and reads them back: *"Confirm APC total 100
-  votes"*. **Nothing is sent to the Situation Room until the observer says "confirm"** (or taps
-  **Confirm & send**). They can type a corrected total in the box first, say "undo" to drop the last
-  figure, or "cancel" to clear. The speaker button switches the read-back off. Typed entries (the
-  party list and + button) are added straight away.
-- **Messages** from the room appear on their screen. They are **not read aloud**.
-- **Talk-back:** while they are streaming, they hear the room (or a shared viewer) speaking to them
-  through the phone, and the room hears them.
-- **Stealth mode** turns the screen into a plain clock. Three quick taps on the clock send a silent
-  SOS. To leave stealth: **press and hold the clock for two seconds**, or tap the faint word "open"
-  at the bottom-right.
+Officers sign in at `/officer/` or in the **Collation Officer** Android app, with the code and passcode (or QR).
 
-### Managing an observer (from the room or the Command Centre)
-- **Reset device** — unlocks the code so it can be enrolled on a new phone (lost/replaced phone).
-- **Revoke / disable** — instantly ends that observer's access.
-- **Request live** — ask the observer's phone to start streaming (section 5).
+### What an officer does
+
+Each officer sees only their own ward, LGA or state:
+
+- **Report A — Reported tallies.** The figures coming up from below. For each unit the officer presses
+  **Confirm as reported**, or **Correct once** and types the right figures. Either can be done only once per unit.
+- **Report B — Physical results.** When the result sheets physically arrive at the collation centre, the officer
+  enters the figures and number of boxes. The app shows at once whether Report B **matches** Report A or which
+  parties **differ**.
 
 ---
 
-## 4a. Collation Officers — the reporting chain
+## 5. Observers — what you manage
 
-Information flows up a clear chain of command:
+Observer codes are created by the room's supervisor (section 3). You can manage any of them from the room list or
+the Observers screen:
 
-| Level | Who | Does what |
-|---|---|---|
-| 1 | **Command Center** (state) | Overall monitoring, supervision, information management and coordination |
-| 2 | **LGA coordination** — Situation Room + **Collation Officer 2** | Supervises all wards of the LGA |
-| 3 | **Ward supervision** — **Collation Officer 1** | Coordinates the polling units of the ward; handles security and reports coming from them |
-| 4 | **Polling-unit observers** | Gather and submit verified information (tallies, EC8A, video, GPS) |
-| 5 | **Technical & data team** (platform administrator) | Platform administration, support, data integrity, maintenance |
+- **Reset device** — unlocks the code so it can be enrolled on a new phone (lost or replaced phone).
+- **Revoke / disable** — instantly ends that observer's access.
+- **Request live** — asks the phone to start streaming (section 6).
+- **Sign-in / QR** — shows the observer's card again.
 
-A third officer, **Collation Officer 3**, sits at **state** level and oversees all LGAs. A multi-state Command Center (no state chosen — for example a presidential contest) has a fourth, **Collation Officer 4 (Federal)**, who oversees all the states. Every officer carries a coloured tag — **WARD**, **LGA**, **STATE** or **FEDERAL** — in the lists, on the sign-in card and in the officer app.
+The observer's app: they install it, **scan the QR card** (or type the code and the site address once), choose a
+**PIN**, and the code locks to that phone. On election day they type or speak party figures (each figure is added
+to that party's running total; they can fix a mistake by setting the right total), upload the **EC8A photo**,
+stream when asked, and can send an incident or a silent SOS.
 
-**Viewing a sign-in again.** Every Situation Room, Collation Officer and observer has a **Sign-in / QR** button that shows the card and QR code again (print or copy it). It shows the passcode that was issued; if the owner later chose their own passcode, or it was issued before this feature existed, use **Reset** to issue a new one.
-
-**Nothing is created without its supervisor.** A Command Center with a state needs its State Collation Officer; an LGA Situation Room needs its LGA officer; and observer codes can only be generated for a ward once that ward has its Ward Collation Officer (name one in the same step, or add it first). The platform administrator can switch this rule off with the `require_officers` setting (value `0`) if ever needed.
-
-**Adding officers — at the moment you create things:**
-- **New Command Center** (platform administrator): fill *State Collation Officer — name / phone*.
-- **Create Situation Room** for an LGA chairman: fill *LGA Collation Officer — name / phone*.
-- **Generate observer codes** (Situation Room): open *Ward Collation Officer 1 — optional* and type a name and phone for each ward in the batch.
-- **One room per LGA**: the button asks for each LGA's officer (LGA, name, phone — one per line) in the same step.
-- To find every officer login again: the **Officer sign-ins** button (top of the Situation Rooms list in the Command Center, and of the Observers list in a Situation Room) lists all of them with codes and passcodes, and prints or copies every QR card at once.
-- Afterwards, the **Officer** button on a Command Center, Situation Room or observer row opens that officer's details: name, phone, area, status, how many figures they confirmed, and the sign-in card with QR. The Command Center can also **Reset passcode**, **Archive** (they can no longer sign in; nothing is deleted and they can be restored) or **Delete** (permanent, type DELETE to confirm) from there.
-
-Each officer gets a **code and passcode with a QR sign-in** (shown once; *QR / Reset* issues a new one). They sign in at `/officer/` or in the **Collation Officer** Android app.
-
-**Reviewing results.** Each polling unit shows its status (Waiting, One observer, Matched, **Disputed**, Resolved), **every observer's own figures side by side**, registered / accredited voters, warnings (more votes than accredited, differing voter counts) and the **EC8A sheet photos**. A disputed unit says so, so the officer can compare the figures and the sheet before using **Correct once**. The ward, LGA and state officers see a **Review polling units** button on each ward, LGA or state line to open its polling units, worst first.
-
-**What an officer does** (sees only their own ward / LGA / state):
-- **Report A — Reported tallies.** The figures coming up from below (polling units for a ward officer, wards for the LGA officer, LGAs for the state officer). For each unit the officer presses **Confirm as reported**, or **Correct once** and types the right figures. Either can be done **only once** per unit. A ward officer's confirmed or corrected polling-unit figure is the one the LGA and state officers see.
-- **Report B — Physical results.** When the boxes / result sheets physically arrive at the ward, LGA or state collation centre, the officer enters the figures (and number of boxes). The app shows at once whether Report B **matches** Report A or which parties **differ**.
-
-Officers are added only in the forms above — there is no separate officers screen.
-
-### The EC8A document scanner (observers)
-
-When an observer taps **Scan EC8A sheet** and takes the photo, the app opens a scanner before anything is sent: it **finds the sheet**, shows 4 corner handles (drag them if it missed), then **Scan** straightens the page, **removes shadows**, whitens the paper and sharpens the figures. The observer can switch the look (**Clear**, **Black & white**, **Original colour**), **Rotate**, adjust the corners again, or choose **Use original**; **Use this scan** uploads the clean, smaller copy. Tips for a good result: lay the sheet flat on a darker surface, whole page in view, in good light, and avoid your own shadow.
+**EC8A scanner.** After the photo is taken the app finds the sheet, straightens it, removes shadows and sharpens
+the figures before sending. The observer can adjust the corners, switch between **Clear / Black & white / Original
+colour**, or use the original. Tell them: lay the sheet flat on a darker surface, whole page in view, good light.
 
 ### Fixing mistakes and doubles
 
-Everything created by mistake, or twice, can be deleted — as long as it holds no results yet:
-- **Situation Room** — **Delete** on the room row (Command Center). A room that already holds results, sheets or media can be deleted only by the platform administrator, who also gets a stored copy.
-- **Observer codes** — **Delete** on an observer row, or **Remove unused codes** at the top of a Situation Room's observer list (removes every code no phone has signed in with). A code that has already sent figures is kept — **Revoke** it instead. (The platform administrator can still delete it: **Delete** offers "delete anyway", types the code to confirm, and keeps a copy of everything it sent in the vault.)
-- **Collation officers** — **Delete** on the officer's card. A Situation Room can delete an unused ward or LGA officer of its own LGAs; the Command Center can delete any, and the platform administrator can archive instead if they have confirmed figures.
+Anything created by mistake, or twice, can be deleted as long as it holds no results yet:
 
-## 5. Watch the field live (video, GPS, talk-back)
-
-**Observers & Map** tab (Command Centre), or the map inside a room.
-
-- The map shows every observer as a dot with their **GPS** position and a **live/streaming** tag.
-- Click an observer → **Request live** to have their phone start the camera.
-- **Multiple people can watch the same observer at once.** You and the Situation Room supervisor (and
-  several of your operators) can all view the same feed simultaneously — the phone only uploads once.
-- **Talk back** — push-to-talk audio to the observer while watching.
-- **Restream** — paste an `rtmp://`/`rtmps://` URL (with its stream key) to push that observer's feed
-  to an external service (a war-room screen, a partner, or a public live stream) for unlimited
-  viewers. **Stop restream** ends it.
-
-> Observers only stream **when asked** (to save their data and battery), and the screen stays awake
-> while streaming. GPS keeps updating in the background.
+- **Situation Room** — **Delete** on its row. A room that already holds results, sheets or media cannot be deleted
+  by you; contact your platform provider.
+- **Observer codes** — **Delete** on an observer row, or **Remove unused codes** in a room (removes every code no
+  phone has signed in with). A code that has already sent figures is kept — **Revoke** it instead.
+- **Collation officers** — **Delete** on the officer's page (or **Archive** if they already confirmed figures).
 
 ---
 
-### Talking back: Command Center, Situation Room and observer
+## 6. Watch the field live (video, GPS, talk-back)
 
-On a live feed, hold **Hold to talk**. The **observer** hears you on their phone, and the **other dashboard watching the same feed** (the Situation Room or the Command Center) hears you too. To keep it free of echo:
-- the microphone is open **only while you hold the button**, and everything this dashboard plays is muted while you talk;
-- **only one dashboard can talk at a time** — if the other is speaking, you are told to wait;
-- the observer's phone pauses its own microphone while anyone is speaking to it;
-- **Sound on / off** switches what this dashboard plays. If two dashboards or an observer are in the **same room** (for example when testing), turn **Sound off** on one of them or use headphones — a microphone cannot be made to ignore a speaker standing next to it.
+![Observers and map](img/03-observers-map.png)
 
-The Situation Room hears the Command Center when it has the same observer's feed open.
+**Observers & Map** tab:
 
-### The multi-screen wall
+- Every observer is a dot at their **GPS** position, with a **live / streaming** tag.
+- Click an observer → **Request live** to have their phone start the camera.
+- **Several people can watch the same feed at once** — you, the supervisor and your other operators; the phone
+  uploads only once.
+- **Hold to talk** — push-to-talk audio to the observer while watching. Only one dashboard can talk at a time; if
+  another is speaking you are told to wait. Use **Sound on / off** (or headphones) when testing in the same room as
+  another device, to avoid echo.
+- **Restream** — paste an `rtmp://` or `rtmps://` address and stream key to push the observer's feed to an
+  external screen or public stream. **Stop restream** ends it.
 
-The **Multi-screen** tab (Command Center and Situation Room) shows **every polling unit of a ward or LGA at once**: units that are streaming play live in small tiles (red **LIVE** badge, shown first), the others show why they are quiet — **Offline**, **Requested**, or **No phone** (no one has signed in with that code yet). Choose the LGA and ward at the top, and how many tiles per page (only the tiles on the page connect for live video, so a big LGA stays light).
+> Observers only stream **when asked**, to save their data and battery. GPS keeps updating in the background.
 
-- **All sound is off.** Click 🔇 on a tile to listen to that one; **Mute all** turns everything off again.
-- **Click a tile to expand it:** a large picture with **Sound**, **Hold to talk** (to the observer and the other dashboard), **Request / End live video**, the unit's latest figures, and buttons for any other observer at the same polling unit. **Esc** closes it.
-- **Request live from offline units** asks every offline observer phone in the current view to start its camera.
+### 6a. Share a live view with people outside the system
 
-## 5a. Share a live view with people outside the system
+![Share Live View](img/09-share.png)
 
-Use this for party leadership, a partner organisation, a media desk or a war-room screen — people who
-should **see** what is happening but must not be able to change anything.
-
-**Share Live View** tab (Command Centre or Situation Room):
+For party leadership, partners or a media desk — people who must **see** but not change anything.
+**Share Live View** tab:
 
 1. Give the view a **name**.
-2. Choose **what it shows**: *all* your observers (new ones are added automatically), or **only the
-   observers you tick**.
-3. Set a **passcode** (or leave blank to auto-generate), how long it **stays open**, and whether
-   viewers may **talk to observers** (talk-back).
-4. Click **Create shared view**. You get the **link**, the **passcode** and a **QR** for the link —
-   shown once. Send the link and passcode to your viewers, ideally by different channels.
+2. Choose what it shows: *all* your observers, or only those you tick.
+3. Set a **passcode** (or auto-generate), how long it **stays open**, and whether viewers may **talk to observers**.
+4. Press **Create shared view**. You get the **link**, **passcode** and a **QR**, shown once. Send the link and
+   passcode through different channels.
 
-What the viewer gets (after entering the passcode): **live collation**, the **map**, and **live
-video** of the shared observers, and they can **move between LGAs, wards, polling units and feeds**
-(Previous / Next, the list, or the map). Any number of people can watch at once. If you allowed it,
-they can talk to the observer. There are **no control buttons** — a viewer cannot create, edit,
-resolve, message or export anything, and the viewer pass opens nothing else in the system.
-
-Watching a feed asks that observer's phone to start its camera; when the last viewer leaves, it is
-switched off again automatically. **Revoke** a view (same tab) to cut off everyone using it at once.
+Viewers see live collation, the map and live video, and can move between LGAs, wards, polling units and feeds. They
+have no control buttons. **Revoke** a view to cut off everyone using it at once.
 
 ---
 
-## 6. Global Collation (the running tally)
+## 7. The Multi-screen wall
 
-**Global Collation** tab. Figures arrive as observers report them, sorted by votes, highest first,
-and the parties re-order live as numbers come in. The six major parties (APN, APC, ADC, NDC, PDP, LP)
-are shown; drill **LGA → Ward → Polling Unit** to see any level. The search bar is locked to **your
-state** and lists only its LGAs, wards, polling units and rooms. Use **PARTY** (or type a party name
-such as "APC" in the search box) to show one party only. In a live election the
-figures keep rising as observers submit.
+![Multi-screen wall](img/04-wall.png)
+
+**Multi-screen** shows **every polling unit at once**. Streaming units play live in small tiles (red **LIVE**
+badge, shown first); the others show why they are quiet — **Offline**, **Requested** or **No phone**.
+
+- Choose the **LGA**, **ward** and tiles per page at the top. Only the tiles on the page connect, so a big LGA
+  stays light.
+- **If two or more observers at one polling unit are streaming, each gets its own tile** (named under the unit).
+- **All sound is off.** Click 🔇 on a tile to listen to that one; **Mute all** turns everything off.
+- **Click a tile to expand it:** a large picture with **Sound**, **Hold to talk**, **Request / End live video**,
+  the unit's latest figures, and buttons for the other observers at that unit. **Esc** closes it.
+- **Request live from offline units** asks every offline phone in the current view to start its camera.
+
+If the tiles say live video is not set up, ask your platform provider to enable the video server.
 
 ---
 
-### Whole state, or this Command Centre only
+## 8. Global Collation — the running tally
 
-**Observers & Map** always shows only **your own** observers. **Global Collation** can show more:
+![Global Collation](img/05-collation.png)
 
-- **Whole state** (default) — the vote counts of **every Command Centre in your state**, added up by
-  LGA, ward and polling unit. A blue note says how many polling units and votes come from
-  **external observers** (other Command Centres' observers). Each polling unit is counted **once**:
-  your own figure for a unit always stands; where you have none, the best-evidenced figure from
-  another centre is used.
-- **This Command Centre only** — just your own figures.
+**Global Collation** shows figures as observers report them, highest first, re-ordering live. Drill
+**LGA → Ward → Polling Unit**. Use **PARTY** (or type a party name in the search box) to show one party, and
+**CONTEST** to pick the election.
 
-A **Situation Room** has the same switch on its collation: **Whole LGA** adds up every Situation Room
-covering that LGA — sister rooms in your Command Centre and rooms of the other Command Centres in the
-state — and **This room only** shows just its own observers' figures.
+**Whole state, or this Command Center only**
 
-Only **vote counts** are combined. You never see another centre's map, video, audio, photos or
-observer details, and they never see yours.
+- **Whole state** (default) adds the vote counts of every Command Center in your state, by LGA, ward and polling
+  unit. A blue note says how many polling units and votes come from **external observers**. Each polling unit is
+  counted once: your own figure always stands; where you have none, the best-evidenced figure from another centre
+  is used.
+- **This Command Center only** shows just your own figures.
 
-## 7. Results Review — the trust engine
+Only vote counts are combined. You never see another centre's map, video, audio, photos or observer details, and
+they never see yours.
 
-This is what lets you **defend your numbers**. **Results Review** tab. Every polling unit moves
-through a status as its two observers report:
+---
+
+## 9. Results Review — defend your numbers
+
+![Results Review](img/06-results.png)
+
+**Results Review** shows each polling unit with its status, **every observer's figures side by side**, registered
+and accredited voters, warnings (more votes than accredited, differing voter counts) and the **EC8A photos**.
 
 | Status | Meaning |
 |---|---|
@@ -328,129 +306,149 @@ through a status as its two observers report:
 | **partial** | both reported but some parties differ |
 | **matched** | both observers' figures agree |
 | **disputed** | the two observers disagree |
-| **resolved** | a supervisor settled a disputed unit |
+| **resolved** | a supervisor settled the dispute |
 | **verified** | matched *or* resolved **and** an EC8A photo is on file |
 
 ### Resolve a dispute
 1. Filter to **Disputed**.
-2. Open the unit — you see **both observers' figures side by side**.
-3. Check them against the **EC8A result-sheet photo** the observers uploaded.
-4. Enter the correct figures and **Resolve**. (Use **Unresolve** to reopen if needed.)
+2. Open the unit and compare the observers' figures with the **EC8A photo**.
+3. Enter the correct figures and press **Resolve**. Use **Reopen** if you need to change it.
 
-### What "verified" means
-A unit is **verified** only when two independent witnesses agree (or a dispute was resolved) **and**
-there's a photo of the EC8A to prove it. Each photo carries a SHA-256 fingerprint recorded at upload
-as tamper evidence. Filter to **Verified** to show your rock-solid units.
+**Verified** means two independent witnesses agree (or a dispute was resolved) *and* a photo of the EC8A proves it.
+Each photo carries a SHA-256 fingerprint recorded at upload, as tamper evidence.
 
 ---
 
-## 8. Radio monitor
+## 10. Radio monitor
 
-**Radio** tab. Plays back radio transmissions captured per area, labelled by room, with a per-room
-filter at the Command Centre.
+![Radio](img/08-radio.png)
 
-The **Radio receiver** panel (a room's Radio tab, or the Command Center's Radio tab once you choose a room)
-controls that room's listening post:
+The **Radio** tab plays radio transmissions captured by a **listening post** (an SDR receiver and antenna near each
+area — phones cannot receive VHF/UHF). Pick a room to see its **Radio receiver** panel:
 
-- **ON / OFF** — switches the radio receiver on or off.
-- **Frequency** — type it in MHz (e.g. `154.3500`) and press **Tune**, or nudge it with the **◀ 25k / ◀ 12.5k /
-  12.5k ▶ / 25k ▶** buttons. Choose **Narrow FM** (voice), **AM** or **Wide FM**.
-- **Squelch** — higher ignores weaker signals; lower hears more noise.
-- **☆ Save this channel** — keeps a named channel you can tune to in one tap.
-- The status badge shows **Receiving 154.3500 MHz**, **Retuning…**, **Online · radio off** or **Listening post
-  offline**. Changes reach the post within about 5 seconds.
-- **Listen live: ON** plays each new transmission automatically as it arrives (tap it once so the browser
-  allows sound).
+- **ON / OFF**, **Frequency** (in MHz, then **Tune**, or nudge with the 25k / 12.5k buttons), **Narrow FM / AM /
+  Wide FM**, and **Squelch**.
+- **☆ Save this channel** keeps a named channel for one-tap tuning.
+- The status badge shows **Receiving…**, **Retuning…**, **Online · radio off** or **Listening post offline**.
+- **Listen live: ON** plays each new transmission as it arrives (tap it once so the browser allows sound).
 
-The receiver only works once a listening post is running `tuner.js` (see `radio-gateway/README.md`).
-
-> Radio comes from a **listening post** (an SDR receiver + antenna) placed near each area — **not**
-> from observers' phones, which cannot receive VHF/UHF. To set one up for an area: in the Situation
-> Room app → **Radio → Gateway key**, then follow `radio-gateway/README.md`. Until a listening post
-> is connected, the monitor shows an empty state (never fake audio).
+Until a listening post is connected the monitor shows an empty state — never fake audio.
 
 ---
 
-## 9. Broadcast messages
+## 11. Broadcast messages and incidents
 
-**Broadcast** tab. Send a message to all your Situation Rooms, to chosen rooms, to **everyone in an area**, or
-an emergency alert to **every observer**. Choose **By state / LGA / ward…**, then who should get it —
-**Situation Rooms that cover the area** or **every observer in the area** — then the state (fixed to yours),
-the LGA and, if you like, a ward. Leave LGA or ward on "All" to widen it. Recipients acknowledge receipt, and
-the list shows how many have.
+![Broadcast](img/07-broadcast.png)
 
----
+**Broadcast** sends a message to all your Situation Rooms, chosen rooms, **everyone in an area**, or an emergency
+alert to **every observer**. Choose **By state / LGA / ward…**, then who should receive it (rooms covering the area,
+or every observer in it). Leave LGA or ward on "All" to widen it. Recipients acknowledge receipt, and the list
+shows how many have.
 
-## 10. Incidents
-
-Observers can **report an incident** from the field (violence, irregularities, etc.). These surface
-in your Command Centre so you can act and keep a record. Each is time-stamped in the audit trail.
+**Incidents** reported by observers (violence, irregularities, SOS) surface in your Command Center so you can act;
+each is time-stamped in the audit trail.
 
 ---
 
-## 11. Contacts
+## 12. Contacts
 
-**Contacts** tab. Keep a directory of your people (supervisors, observers, officials). Add them one
-by one or **bulk import**.
+![Contacts](img/10-contacts.png)
 
----
-
-## 12. Export & Archive
-
-**Export & Archive** tab — "your data, exportable any time."
-
-- **Export** results and data as **CSV / JSON**.
-- **Backups** — the server also keeps automatic database snapshots; you can download them here.
-
-Export at the end of the day (or periodically) so you always hold your own copy of the evidence.
+Keep a directory of your people — supervisors, observers, officials. Add them one by one or **bulk import** a
+spreadsheet.
 
 ---
 
-## 13. Audit Log
+## 13. Export & Archive
 
-**Audit Log** tab — a time-stamped record of actions in *your* Command Centre (logins, room and
-observer changes, resolutions). Your accountability trail.
+![Export & Archive](img/11-export.png)
 
----
-
-## 13b. Dark / light mode
-
-The round button at the bottom-right of every dashboard switches between light and dark mode. Your choice is
-remembered on that device.
+"Your data, exportable any time." Download results and data as **CSV / JSON**, and the automatic database
+snapshots. Export at the end of the day, and periodically, so you always hold your own copy of the evidence.
 
 ---
 
-## 13a. Help
+## 14. Audit Log
 
-**Help** tab — this manual, inside the app, with a **Download PDF** button.
+![Audit Log](img/12-audit.png)
+
+A time-stamped record of actions in *your* Command Center — sign-ins, room and observer changes, resolutions. This is
+your accountability trail.
 
 ---
 
-## 14. Good security habits (please follow)
+## 15. App Settings and Help
+
+![App Settings](img/13-settings.png)
+
+**App Settings:** change your passcode, set up two-step login, and add or manage operators.
+
+![Help](img/14-help.png)
+
+**Help** holds this manual, with a **Download PDF** button.
+
+---
+
+## 16. When the signal is weak or gone
+
+The apps are built for poor networks:
+
+- **Observers can keep working with no internet.** Figures are saved on the phone and sent automatically when the
+  signal returns; the app reopens offline and keeps what is queued. EC8A photos wait on the phone and upload later.
+- On **2G / EDGE** the screens are light (a few hundred KB the first time, far less after), and photos are
+  automatically made smaller.
+- **Live video needs a better connection.** On 2G rely on figures and photos; save video and the Multi-screen wall
+  for places with 3G or better.
+- Officers and dashboards need a connection to act — make sure yours is stable on the day.
+
+---
+
+## 17. Election-day checklist
+
+**The week before**
+- [ ] Change your passcode and turn on two-step login (all operators).
+- [ ] Create every Situation Room, with its LGA officer; **Activate** them.
+- [ ] Have supervisors generate observer codes, with ward officers named.
+- [ ] Print the QR cards (rooms, officers, observers) and distribute them privately.
+- [ ] Every observer installs the app, signs in once **with signal** and chooses a PIN.
+- [ ] Test one observer end-to-end: a figure, an EC8A photo, a live video request.
+
+**On the day**
+- [ ] Watch **Multi-screen** and **Observers & Map** for units with no phone or offline.
+- [ ] **Broadcast** reminders; use **Request live** where you need eyes.
+- [ ] Work **Results Review**: clear *Disputed* units against the EC8A photos.
+
+**After**
+- [ ] **Export** everything (section 13) and keep a copy off the system.
+- [ ] **Deactivate** rooms and **Revoke** anyone who should no longer have access.
+
+---
+
+## 18. Good security habits
 
 - Change your passcode on day one; turn on **two-step login**.
-- Give each Situation Room its **own** passcode; use **Reset & download all passcodes** to distribute
-  cleanly, and **New passcode** if one leaks.
-- Observers' codes are **device-locked** — only **Reset device** when a phone genuinely changed.
-- **Revoke** any observer or operator who leaves immediately.
-- **Export/backup** your data regularly.
-- Only share login links and passcodes through private channels (never post them publicly).
+- Give each Situation Room its **own** passcode; use **New passcode** if one leaks.
+- Observer codes are **device-locked** — only **Reset device** when a phone genuinely changed.
+- **Revoke** anyone who leaves, immediately.
+- **Export** your data regularly.
+- Share login links and passcodes only through private channels — never publicly.
 
 ---
 
-## 15. Troubleshooting
+## 19. Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| A supervisor can't log in | Check the room is **Activated** (new rooms start inactive) and not **Suspended**; re-issue with **New passcode**. |
-| The app says **"Failed to fetch"** / "Could not reach that address" on its first screen | That screen wants the **web address** (`mysituationroom.com.ng`), not the passcode. Tap **Scan QR code**, or enter the address and type the passcode on the next screen. |
+| A supervisor can't sign in | Check the room is **Activated** (new rooms start inactive) and not **Suspended**; issue a **New passcode**. |
+| The Android app says "Failed to fetch" on its first screen | That screen wants the **web address** (`mysituationroom.com.ng`), not the passcode. Tap **Scan QR code**, or enter the address, then type the passcode on the next screen. |
 | An observer's code won't work on a new phone | **Reset device** on that observer. |
-| Map says "API KEY REQUIRED" | You're on an old build — have your admin redeploy; maps are keyless now. |
-| No live video | Confirm the observer tapped to go live and has signal; ensure LiveKit is running on the server. |
-| Radio monitor empty | A listening post hasn't been connected for that area yet (section 8). |
-| Can't see another command's data | That's by design — each Command Centre is fully isolated. |
+| Can't generate observer codes for a ward | The ward has no Ward Collation Officer yet — name one in the same step. |
+| An observer's figures are not showing | They may be offline; the figures arrive when signal returns. Check the **Multi-screen** tile status. |
+| No live video | Confirm the observer tapped to go live and has signal. On 2G, live video is not expected to work. |
+| Tiles say live video is not set up | The video server is not enabled — ask your platform provider. |
+| Radio monitor is empty | A listening post has not been connected for that area yet. |
+| You can't see another Command Center's data | By design — each Command Center is fully isolated. |
 
 ---
 
-Questions your platform provider can answer: deployment, the server, the radio listening posts, and
-anything about the Android apps.
+For deployment, the server, radio listening posts and the Android apps, contact your platform provider.
