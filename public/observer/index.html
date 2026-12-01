@@ -10,10 +10,7 @@
       rel="stylesheet"
       href="/vendor/fa/css/all.min.css"
     />
-    <link
-      href="/shared/fonts.css"
-      rel="stylesheet"
-    />
+    <script>/* slow links (2G/3G, data saver) keep the system font; fast links fetch the nicer fonts after the app is up */(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType)))return;addEventListener("load",function(){setTimeout(function(){var l=document.createElement("link");l.rel="stylesheet";l.href="/shared/fonts.css";document.head.appendChild(l)},4000)})})()</script>
     <link rel="stylesheet" href="/shared/style.css" />
   </head>
   <body>
@@ -830,12 +827,14 @@
             toast("Scanner unavailable — sending the photo as it is.");
           }
           const img = await createImageBitmap(f),
-            k = Math.min(1, 2400 / Math.max(img.width, img.height)),
+            cn = navigator.connection,
+            slow = cn && (cn.saveData || /^(slow-2g|2g|3g)$/.test(cn.effectiveType)), // 2G/3G: smaller photo, so it arrives in about a minute
+            k = Math.min(1, (slow ? 1600 : 2400) / Math.max(img.width, img.height)),
             c = document.createElement("canvas");
           c.width = Math.round(img.width * k);
           c.height = Math.round(img.height * k);
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          const b = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+          const b = await new Promise((r) => c.toBlob(r, "image/jpeg", slow ? 0.72 : 0.88));
           const r = await sendBlob("observer/ec8a", b, "image/jpeg");
           if (!r.queued) {
             toast("✅ EC8A photo uploaded.");
