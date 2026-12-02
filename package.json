@@ -22,14 +22,14 @@
     "jsonwebtoken": "^9.0.2",
     "jsqr": "^1.4.0",
     "leaflet": "^1.9.4",
-    "livekit-client": "^2.24.1",
-    "livekit-server-sdk": "^2.19.3",
-    "marked": "^18.2.0",
+    "livekit-client": "^2.25.0",
+    "livekit-server-sdk": "^2.20.1",
+    "marked": "^18.3.0",
     "multer": "^2.0.2",
     "pg": "^8.11.5",
     "qrcode-generator": "^1.5.2",
     "read-excel-file": "^5.8.8",
     "vosk-browser": "^0.0.8",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   }
 }
