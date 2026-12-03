@@ -892,7 +892,10 @@ async function loadAll(bg) {
     if (A.role == "cmd" && ME.tenantState && !DATA.lgas) DATA.lgas = (await g("locations?state=" + encodeURIComponent(ME.tenantState))).map((x) => x.lga);
     if (A.role == "cmd" && ME.su) DATA.bk = await A.get("backups").catch(() => null);
     if (A.role == "cmd" && ME.su) DATA.arch = await A.get("admin/archive").catch(() => null);
-    if (A.role == "cmd" && ME.su) DATA.mkt = await A.get("pitch/stats").catch(() => null);
+    if (A.role == "cmd" && ME.su) {
+      DATA.mkt = await A.get("pitch/stats").catch(() => null);
+      DATA.mkv = await A.get("watch/stats").catch(() => null);
+    }
   }
   // unchanged data: do not redraw the whole page (the slow part on weak phones and big elections)
   const sig = JSON.stringify([DATA.obs, DATA.inc, DATA.msg, DATA.con, DATA.units, DATA.rooms, DATA.radio, DATA.rctl, heavy ? DATA._h : 0]);

@@ -364,6 +364,31 @@ test("pitch page serves and open-analytics logs; stats are platform-admin only",
   assert.equal((await api("pitch/stats", { tok: MK })).s, 403);
 });
 
+test("explainer video page tracks who watched and for how long; stats are platform-admin only", async () => {
+  const pg = await fetch(BASE + "/watch?ref=inec-kano");
+  assert.equal(pg.status, 200);
+  assert.match(await pg.text(), /explainer\.mp4/);
+  const vr = await fetch(BASE + "/media/explainer.mp4", { headers: { Range: "bytes=0-99" } });
+  assert.equal(vr.status, 206);
+  const ev = (o, ua = "Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile Safari/537") => fetch(BASE + "/api/watch/event", { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": ua }, body: JSON.stringify(o) });
+  const V1 = "viewerid-aaaaaaaaaaaaaaaa", V2 = "viewerid-bbbbbbbbbbbbbbbb";
+  assert.equal((await ev({ sid: "sess-open-only-1", ref: "wa-1", vid: V1 })).status, 200);                                       // opened, never pressed play
+  assert.equal((await ev({ sid: "sess-watch-half-1", ref: "wa-1", vid: V1, played: true, secs: 20, pos: 30, dur: 114 })).status, 200);
+  assert.equal((await ev({ sid: "sess-watch-half-1", ref: "wa-1", vid: V1, played: true, secs: 55, pos: 57, dur: 114 })).status, 200); // same session grows, never shrinks
+  assert.equal((await ev({ sid: "sess-watch-half-1", ref: "wa-1", vid: V1, played: true, secs: 10, pos: 5, dur: 114 })).status, 200);
+  assert.equal((await ev({ sid: "sess-full-view-1", ref: "wa-2", vid: V2, played: true, secs: 113, pos: 114, dur: 114, cta: true }, "Mozilla/5.0 (Windows NT 10.0) Chrome/120 Safari/537")).status, 200);
+  assert.equal((await ev({ sid: "x", ref: "bad" })).status, 400);                                                                  // malformed session id
+  const st = ok(await api("watch/stats", { tok: S.A }));
+  assert.ok(st.total.opens >= 3 && st.total.plays >= 2 && st.total.viewers >= 2 && st.total.completed >= 1 && st.total.cta >= 1);
+  assert.ok(st.total.r50 >= 2);                                                    // half-watcher (57/114) and full-watcher
+  const w1 = st.byRef.find((r) => r.k == "wa-1");
+  assert.equal(w1.opens, 2); assert.equal(w1.plays, 1); assert.equal(w1.viewers, 1); assert.equal(w1.completed, 0);
+  assert.ok(st.recent.find((r) => r.ref == "wa-1" && r.secs == 55 && r.pct == 50));  // 55 s watched, reached 50%
+  ok(await api("tenants", { tok: S.A, body: { name: "Watch Gate Test", operator: "watchgate", pass: "watchgate12" } }));
+  const MK = ok(await api("login/command", { body: { user: "watchgate", pass: "watchgate12" } })).token;
+  assert.equal((await api("watch/stats", { tok: MK })).s, 403);
+});
+
 test("shared live view: passcode-gated, view-only, scoped, revocable; manuals served in-app", async () => {
   // a fresh Command Center with one active room and two observers
   const inv = ok(await api("tenants", { tok: S.A, body: { name: "Share Test Command" } }));
@@ -405,7 +430,7 @@ test("shared live view: passcode-gated, view-only, scoped, revocable; manuals se
 test("every page and every front-end library the pages load is actually served", async () => {
   // a dependency update that moves a file inside node_modules must fail here, not on election day
   const get = async (p) => (await fetch(BASE + p)).status;
-  const pages = ["/", "/pitch", "/help", "/command/", "/room/", "/observer/", "/officer/", "/share/"];
+  const pages = ["/", "/pitch", "/watch", "/help", "/command/", "/room/", "/observer/", "/officer/", "/share/"];
   const seen = new Set();
   for (const p of pages) {
     const r = await fetch(BASE + p);
