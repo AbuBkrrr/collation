@@ -132,6 +132,13 @@ The home page then shows a **Download the app (.apk)** button and a QR code obse
 One 8 vCPU / 16 GB server comfortably handles Kano's data for many rooms and observers (load-tested). Live video is the limit — plan ~100–150 simultaneous 360p streams per server. Because video is **on demand** (a room starts a stream only when it needs one), simultaneous streams stay low. If you later run several states at once with heavy video, add a second server for LiveKit and point `LIVEKIT_URL` at it; ask me and I'll set that up.
 
 ## Recordings (videos, tallies, locations)
-Observers' streamed video is recorded continuously and each Situation Room chooses where it goes (Recording & Storage tab): the server disk, an external drive, or an S3-compatible cloud bucket.
+Observers' streamed video is recorded continuously and each Situation Room chooses where it goes (Recording & Storage tab): the server disk, an external drive, an S3-compatible bucket, Google Cloud Storage, Google Drive, OneDrive or Dropbox.
 To offer an external drive, plug it in, mount it on the PC and set `RECORD_HOST_DIR=/path/to/drive` in `.env` — rooms then see it as `/recordings`. Without it, files go to `./data/app/recordings` (the server disk).
 Optional: `RECORD_DIRS` (comma list of allowed folders inside the container), `ALLOW_PRIVATE_S3=1` (allow a MinIO on your own network).
+
+### Google Drive / OneDrive / Dropbox for recordings
+Google Cloud Storage and S3 need nothing on the server (each room supplies its own key). Drive, OneDrive and Dropbox need **one app registered by you, the platform provider**; every Situation Room then signs in to its own account. In each provider's console set the redirect address to `https://YOUR-DOMAIN/api/storage/oauth/callback`, then put the credentials in `.env` and run `docker compose up -d`:
+- **Google Drive** (Google Cloud console, enable the Drive API, create an OAuth client of type Web application, scope `drive.file`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Publish the consent screen ("In production"); in "Testing" Google expires the sign-in after 7 days.
+- **OneDrive** (Entra / Azure portal, App registrations, any organisational directory and personal Microsoft accounts, Web redirect, delegated permissions `Files.ReadWrite`, `offline_access`, `User.Read`, then a client secret): `MS_CLIENT_ID`, `MS_CLIENT_SECRET`.
+- **Dropbox** (dropbox.com/developers, create app, scoped access; permissions `files.content.write`, `files.content.read`, `account_info.read`): `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`.
+Recordings of a room go to `My Situation Room/<room id>/…` in the connected account. Consumer accounts have limited space (about 180 GB for 100 observers over 8 hours); use Google Cloud Storage or S3 for large operations.

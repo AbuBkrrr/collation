@@ -250,13 +250,13 @@
         wasabi: ["Wasabi", "https://s3.wasabisys.com", "us-east-1"],
         b2: ["Backblaze B2", "https://s3.REGION.backblazeb2.com", "us-west-004"],
         do: ["DigitalOcean Spaces", "https://REGION.digitaloceanspaces.com", "nyc3"],
-        other: ["Other S3-compatible (MinIO, Google Cloud Storage…)", "https://", "us-east-1"],
+        other: ["Other S3-compatible (MinIO…)", "https://", "us-east-1"],
       };
       function stPreset(k) { const p = STP[k]; if (!p) return; $("#st_ep").value = p[1]; $("#st_rg").value = p[2]; }
       function stKind(k) { STK = k; render(); }
       const stBody = () => ({
         kind: STK, local_base: $("#st_base")?.value, local_sub: $("#st_sub")?.value, s3_endpoint: $("#st_ep")?.value, s3_region: $("#st_rg")?.value, s3_bucket: $("#st_bk")?.value,
-        s3_prefix: $("#st_pf")?.value, s3_key_id: $("#st_kid")?.value, s3_secret: $("#st_sec")?.value, quality: $("#st_q").value, rec_video: $("#st_v").checked, rec_tally: $("#st_t").checked, rec_loc: $("#st_l").checked,
+        s3_prefix: $("#st_pf")?.value, gcs_key: $("#st_gk")?.value || undefined, s3_key_id: $("#st_kid")?.value, s3_secret: $("#st_sec")?.value, quality: $("#st_q").value, rec_video: $("#st_v").checked, rec_tally: $("#st_t").checked, rec_loc: $("#st_l").checked,
       });
       async function stSave() {
         try { await A.f("storage", { method: "PUT", body: stBody() }); toast("✅ Saved. New recordings go to the place you chose."); await stLoad(); } catch (e) { toast("❌ " + e.message); }
@@ -264,6 +264,15 @@
       async function stTest() {
         try { await A.f("storage", { method: "PUT", body: stBody() }); const r = await A.post("storage/test"); toast("✅ " + r.message); await stLoad(); } catch (e) { toast("❌ " + e.message); await stLoad(); }
       }
+      async function stSignIn(p) {
+        try { const r = await A.post("storage/oauth/start", { provider: p }); location.href = r.url; } catch (e) { toast("❌ " + e.message); }
+      }
+      async function stDisc() {
+        if (!confirm("Disconnect this account? New recordings go back to the server's disk until you connect another place.")) return;
+        try { await A.post("storage/oauth/disconnect"); toast("Disconnected"); await stLoad(); } catch (e) { toast("❌ " + e.message); }
+      }
+      const STN = { gcs: ["Google Cloud Storage"], gdrive: ["Google Drive"], onedrive: ["OneDrive"], dropbox: ["Dropbox"] };
+      (() => { const m = new URLSearchParams(location.search).get("storage"); if (m) { history.replaceState(null, "", location.pathname); setTimeout(() => toast(m.startsWith("ok:") ? "✅ Connected. Press Save & test connection to check it." : "❌ " + m), 1200); } })();
       async function stExport() {
         try { const r = await A.post("storage/export"); toast("✅ Saved " + r.tally + " tally entries and " + r.location + " location points."); await stLoad(); } catch (e) { toast("❌ " + e.message); }
       }
@@ -276,17 +285,29 @@
         return `<div class="dashboard-grid"><div class="col">
           <div class="card"><div class="card-header"><h3><i class="fas fa-hard-drive"></i> Where recordings are kept</h3></div>
             <div class="muted" style="margin-bottom:10px">Everything your observers <b>stream</b> is recorded without a gap and saved here — not just the last minute. Their <b>tally entries</b> and <b>location trail</b> are saved here too, in files you can open in Excel.</div>
-            <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn ${k == "local" ? "btn-primary" : "btn-outline"}" onclick="stKind('local')"><i class="fas fa-hard-drive"></i> Server / local drive</button><button class="btn ${k == "s3" ? "btn-primary" : "btn-outline"}" onclick="stKind('s3')"><i class="fas fa-cloud"></i> Cloud storage</button></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px">${[["local", "Server / local drive", "hard-drive"], ["s3", "S3-compatible cloud", "cloud"], ["gcs", "Google Cloud Storage", "cloud"], ["gdrive", "Google Drive", "folder-open"], ["onedrive", "OneDrive", "folder-open"], ["dropbox", "Dropbox", "box-archive"]].map(([id, nm, ic]) => `<button class="btn ${k == id ? "btn-primary" : "btn-outline"}" style="justify-content:flex-start" onclick="stKind('${id}')"><i class="fas fa-${ic}"></i> ${nm}</button>`).join("")}</div>
             ${k == "local" ? `<label class="muted">Drive</label><select class="fi" id="st_base">${STG.bases.map((b) => `<option value="${esc(b)}" ${b == c.local_base ? "selected" : ""}>${esc(b)}${b.startsWith("/recordings") ? "  (external drive mounted on the server)" : "  (the server's own disk)"}</option>`).join("")}</select>
               <label class="muted" style="margin-top:8px;display:block">Folder name (optional)</label><input class="fi" id="st_sub" placeholder="${esc(ME.id.toLowerCase())}" value="${esc(c.local_sub || "")}">
               <div class="muted" style="margin-top:8px">Files go to <span class="mono">${esc(STG.where)}</span>. To use a USB / external drive, your server administrator mounts it at <span class="mono">/recordings</span> and it then appears in the list above.</div>`
+            : k == "gdrive" || k == "onedrive" || k == "dropbox" ? (() => {
+              const on = c.connected && c.oauth_provider == k, nm = STN[k][0], here = STG.providers && STG.providers[k];
+              return on ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="pill s" style="background:#c6f6d5;color:#22543d">● Connected</span><b>${esc(c.oauth_account || nm)}</b><button class="btn btn-sm btn-outline" onclick="stDisc()">Disconnect</button></div>
+                  <div class="muted" style="margin-top:8px">Recordings go into a folder called <b>My Situation Room</b> in this ${nm} account, one sub-folder per video / tally / location day. ${k == "gdrive" ? "Only files this app created are visible to it." : ""} Make sure the account has enough free space: 100 observers streaming 8 hours is about 180 GB.</div>`
+                : here ? `<button class="btn btn-primary" onclick="stSignIn('${k}')"><i class="fas fa-right-to-bracket"></i> Sign in to ${nm}</button><div class="muted" style="margin-top:8px">You sign in on ${nm}'s own page and allow access to this room's recordings. Your password is never seen or kept here; you can disconnect at any time.</div>`
+                : `<div class="muted" style="color:#c53030">${nm} is not switched on for this server yet. Ask the platform administrator to add the ${nm} app credentials (see the deployment guide), or use another place.</div>`;
+            })()
+            : k == "gcs" ? `<div class="muted" style="margin-bottom:8px">In Google Cloud: create a bucket, create a <b>service account</b> with the role <i>Storage Object Admin</i> on it, add a <b>JSON key</b> and paste the file contents below.</div>
+              <input class="fi" id="st_bk" placeholder="Bucket name" value="${esc(c.s3_bucket || "")}">
+              <input class="fi" id="st_pf" style="margin-top:8px" placeholder="Folder inside the bucket (optional)" value="${esc(c.s3_prefix || "")}">
+              <textarea class="fi" id="st_gk" rows="4" style="margin-top:8px;font-family:monospace;font-size:11px" placeholder='${c.connected && c.oauth_provider == "gcs" ? "Key saved for " + esc(c.oauth_account) + " — paste a new key file only to replace it" : "Paste the JSON key file here"}'></textarea>
+              <div class="muted" style="margin-top:8px">The key is stored encrypted and never shown again.</div>`
             : `<label class="muted">Provider</label><select class="fi" onchange="stPreset(this.value)"><option value="">Choose to fill in the address…</option>${Object.entries(STP).map(([id, p]) => `<option value="${id}">${esc(p[0])}</option>`).join("")}</select>
               <input class="fi" id="st_ep" style="margin-top:8px" placeholder="Cloud address (https://…)" value="${esc(c.s3_endpoint || "")}">
               <div style="display:flex;gap:8px;margin-top:8px"><input class="fi" id="st_rg" style="flex:1;min-width:0" placeholder="Region" value="${esc(c.s3_region || "")}"><input class="fi" id="st_bk" style="flex:1;min-width:0" placeholder="Bucket name" value="${esc(c.s3_bucket || "")}"></div>
               <input class="fi" id="st_pf" style="margin-top:8px" placeholder="Folder inside the bucket (optional)" value="${esc(c.s3_prefix || "")}">
               <input class="fi" id="st_kid" style="margin-top:8px" placeholder="Access key" value="${esc(c.s3_key_id || "")}" autocomplete="off">
               <input class="fi" id="st_sec" type="password" style="margin-top:8px" placeholder="${c.has_secret ? "Secret key — saved (leave blank to keep it)" : "Secret key"}" autocomplete="new-password">
-              <div class="muted" style="margin-top:8px">Works with any S3-compatible cloud: Amazon S3, Cloudflare R2, Wasabi, Backblaze B2, DigitalOcean Spaces, MinIO, Google Cloud Storage. Create a bucket and a key that may write to it. The secret key is stored encrypted and never shown again. Google Drive, OneDrive and Dropbox are not S3 — use one of the above, or a drive mounted on the server.</div>`}
+              <div class="muted" style="margin-top:8px">Works with any S3-compatible cloud: Amazon S3, Cloudflare R2, Wasabi, Backblaze B2, DigitalOcean Spaces, MinIO. Create a bucket and a key that may write to it. The secret key is stored encrypted and never shown again.</div>`}
           </div>
           <div class="card"><div class="card-header"><h3><i class="fas fa-sliders"></i> What to keep</h3></div>
             <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input type="checkbox" id="st_v" ${c.rec_video ? "checked" : ""}> Video and sound of every observer who streams</label>
@@ -312,6 +333,7 @@
             <div class="muted" style="margin-top:8px">Pieces play in any browser or VLC; play them in order to watch the whole stream. A piece marked <i>incident</i> or <i>requested</i> shows where it was flagged.</div>
           </div></div></div>`;
       }
+      if (new URLSearchParams(location.search).has("storage")) TAB = "rec";
       start("room", () => ({
         dash: ["Situation Room Dashboard", "building-columns", () => roomDash(ME.id, false)],
         res: ["Results & EC8A", "scale-balanced", () => cardSearch(0, DATA.obs) + '<div style="margin-top:20px">' + tabResults(false) + "</div>"],

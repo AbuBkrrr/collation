@@ -243,8 +243,14 @@ pieces that go up as they are cut (and wait on the phone if there is no signal).
 Each **Situation Room chooses where its recordings are kept**, in its own **Recording & Storage** tab:
 
 - **Server / local drive** — a folder on the server, or an external drive that your platform provider has mounted.
-- **Cloud storage** — any S3-compatible bucket: Amazon S3, Cloudflare R2, Wasabi, Backblaze B2, DigitalOcean Spaces,
-  MinIO or Google Cloud Storage. The secret key is stored encrypted and never shown again.
+- **S3-compatible cloud** — Amazon S3, Cloudflare R2, Wasabi, Backblaze B2, DigitalOcean Spaces or MinIO. The secret
+  key is stored encrypted and never shown again.
+- **Google Cloud Storage** — enter the bucket name and paste the JSON key of a service account that has the role
+  *Storage Object Admin* on it.
+- **Google Drive, OneDrive, Dropbox** — press **Sign in**, allow access on the provider's own page, and recordings go
+  into a folder called *My Situation Room* in that account. Your password is never seen; only a long-lasting
+  permission is kept (encrypted) and you can **Disconnect** at any time. These three work only after your platform
+  provider has switched them on for the server (see the deployment guide); otherwise the button says so.
 - **What to keep** (video, tallies, locations) and **video quality** (Low / Standard / High). Plan your space: 100
   observers streaming 8 hours at Standard is about 180 GB.
 - **Save & test connection** proves it works before election day. If the cloud is unreachable, nothing is lost:
