@@ -203,6 +203,14 @@ app.post(
 );
 // Heartbeat fast path (the hottest endpoint: every phone, every 15 s): token check + access check + update
 // in ONE statement. Same rules as auth(): code active, room active, Command Center active, same phone.
+// location trail: one point when the observer has moved about 15 m or a minute has passed (never blocks the heartbeat)
+const lastPt = {};
+function trail(code, room, lat, lng, acc) {
+  const p = lastPt[code], now = Date.now();
+  if (p && now - p.t < 60000 && Math.abs(p.lat - lat) < 0.00014 && Math.abs(p.lng - lng) < 0.00014) return;
+  lastPt[code] = { t: now, lat, lng };
+  qsys("insert into loc_trail(code,room_id,lat,lng,acc) values($1,$2,$3,$4,$5)", [code, room, lat, lng, acc]).catch(() => {});
+}
 app.post(
   "/api/observer/heartbeat",
   h(async (req, res) => {
@@ -221,10 +229,11 @@ app.post(
       `update observers o set seen=now(),lat=coalesce($2,o.lat),lng=coalesce($3,o.lng),acc=case when $2::float8 is null then o.acc else $7 end,streaming=coalesce($4,o.streaming),pend=coalesce($5,o.pend)
        from observers p join rooms r on r.id=p.room_id join tenants t on t.id=r.tenant
        where o.code=$1 and p.code=$1 and o.active and r.status='active' and t.active and left(o.device_hash,16)=$6
-       returning p.streaming old,o.streaming,o.live_req,r.tenant`,
+       returning p.streaming old,o.streaming,o.live_req,r.tenant,o.room_id`,
       [u.id, lat, lng, typeof b.streaming == "boolean" ? b.streaming : null, Number.isInteger(b.pend) ? b.pend : null, u.dh, acc],
     );
     if (!r) return res.status(401).json({ error: "Access revoked" });
+    if (lat != null && lng != null) trail(u.id, r.room_id, lat, lng, acc);
     // only a change of streaming state is pushed at once; GPS moves reach dashboards on their 10 s refresh
     if (!!r.old != !!r.streaming) bus.notify(r.tenant);
     res.json({ ok: 1, live: !!r.live_req });
@@ -249,6 +258,7 @@ app.post(
          returning v`,
         [req.u.id, party, v, Date.now(), src],
       );
+    qsys("insert into tally_log(code,room_id,party,added,total,src) values($1,$2,$3,$4,$5,$6)", [req.u.id, req.u.room, party, v, r.rows[0].v, src]).catch(() => {});
     const [x] = await q(
       "select sum(v)::int s,(select reg from observers where code=$1) reg from tallies where code=$1",
       [req.u.id],
@@ -268,6 +278,7 @@ app.post(
       [req.u.id, party, v, JSON.stringify([{ v, ts: Date.now(), src: "edit" }])],
     );
     if (!r.rowCount) return res.status(404).json({ error: "Enter a figure for " + party + " first" });
+    qsys("insert into tally_log(code,room_id,party,added,total,src) values($1,$2,$3,$4,$5,'edit')", [req.u.id, req.u.room, party, 0, v]).catch(() => {});
     res.json({ ok: 1 });
   }),
 );

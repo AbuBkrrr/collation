@@ -130,3 +130,8 @@ The home page then shows a **Download the app (.apk)** button and a QR code obse
 ## A note on scale
 
 One 8 vCPU / 16 GB server comfortably handles Kano's data for many rooms and observers (load-tested). Live video is the limit — plan ~100–150 simultaneous 360p streams per server. Because video is **on demand** (a room starts a stream only when it needs one), simultaneous streams stay low. If you later run several states at once with heavy video, add a second server for LiveKit and point `LIVEKIT_URL` at it; ask me and I'll set that up.
+
+## Recordings (videos, tallies, locations)
+Observers' streamed video is recorded continuously and each Situation Room chooses where it goes (Recording & Storage tab): the server disk, an external drive, or an S3-compatible cloud bucket.
+To offer an external drive, plug it in, mount it on the PC and set `RECORD_HOST_DIR=/path/to/drive` in `.env` — rooms then see it as `/recordings`. Without it, files go to `./data/app/recordings` (the server disk).
+Optional: `RECORD_DIRS` (comma list of allowed folders inside the container), `ALLOW_PRIVATE_S3=1` (allow a MinIO on your own network).

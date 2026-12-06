@@ -234,6 +234,26 @@ Anything created by mistake, or twice, can be deleted as long as it holds no res
 
 > Observers only stream **when asked**, to save their data and battery. GPS keeps updating in the background.
 
+### 6b. Everything that is streamed is recorded
+
+Nothing is lost when a stream ends. While an observer streams, the phone records **without a gap**, in 30-second
+pieces that go up as they are cut (and wait on the phone if there is no signal). Their **tally entries** and
+**location trail** are saved too, as CSV files you can open in Excel.
+
+Each **Situation Room chooses where its recordings are kept**, in its own **Recording & Storage** tab:
+
+- **Server / local drive** — a folder on the server, or an external drive that your platform provider has mounted.
+- **Cloud storage** — any S3-compatible bucket: Amazon S3, Cloudflare R2, Wasabi, Backblaze B2, DigitalOcean Spaces,
+  MinIO or Google Cloud Storage. The secret key is stored encrypted and never shown again.
+- **What to keep** (video, tallies, locations) and **video quality** (Low / Standard / High). Plan your space: 100
+  observers streaming 8 hours at Standard is about 180 GB.
+- **Save & test connection** proves it works before election day. If the cloud is unreachable, nothing is lost:
+  recordings wait on the server and are sent again by themselves.
+
+Tell each supervisor to set this up and run the test during your pre-election checks (section 17). Recordings
+appear in **Export & Archive** and in the room's data download, and can be downloaded from there, whether they are
+on the server or in the cloud.
+
 ### 6a. Share a live view with people outside the system
 
 ![Share Live View](img/09-share.png)
@@ -411,7 +431,8 @@ The apps are built for poor networks:
 - [ ] Have supervisors generate observer codes, with ward officers named.
 - [ ] Print the QR cards (rooms, officers, observers) and distribute them privately.
 - [ ] Every observer installs the app, signs in once **with signal** and chooses a PIN.
-- [ ] Test one observer end-to-end: a figure, an EC8A photo, a live video request.
+- [ ] Every Situation Room sets **Recording & Storage** and runs **Save & test connection**.
+- [ ] Test one observer end-to-end: a figure, an EC8A photo, a live video request, and see the recording appear.
 
 **On the day**
 - [ ] Watch **Multi-screen** and **Observers & Map** for units with no phone or offline.

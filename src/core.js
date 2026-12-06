@@ -184,6 +184,12 @@ alter table tenants add column if not exists archived bool default false;alter t
 alter table pitch_views add column if not exists vid text,add column if not exists dsig text;alter table pitch_leads add column if not exists vid text;
 create table if not exists watch_views(sid text primary key,ts timestamptz default now(),updated timestamptz default now(),ref text,vid text,dsig text,device text,os text,browser text,referrer text,iph text,played bool default false,secs real default 0,max_pos real default 0,dur real default 0,cta bool default false);
 create index if not exists watch_ts on watch_views(ts);
+create table if not exists room_storage(room_id text primary key references rooms(id) on delete cascade,kind text default 'local',local_base text,local_sub text,s3_endpoint text,s3_region text,s3_bucket text,s3_prefix text,s3_key_id text,s3_secret text,quality text default 'standard',rec_video bool default true,rec_tally bool default true,rec_loc bool default true,tally_exp int default 0,loc_exp int default 0,last_ok timestamptz,last_err text,last_err_at timestamptz,last_export timestamptz,updated_at timestamptz default now());
+alter table clips add column if not exists dest text default 'legacy',add column if not exists rkey text,add column if not exists bytes int default 0,add column if not exists seq int,add column if not exists started timestamptz;
+create table if not exists tally_log(id serial primary key,ts timestamptz default now(),code text,room_id text,party text,added int,total int,src text);
+create index if not exists tally_log_room on tally_log(room_id,id);
+create table if not exists loc_trail(id serial primary key,ts timestamptz default now(),code text,room_id text,lat float8,lng float8,acc int);
+create index if not exists loc_trail_room on loc_trail(room_id,id);
 create table if not exists radio_ctl(room_id text primary key references rooms(id),power bool default false,freq float8,mode text default 'fm',squelch int default 40,presets jsonb default '[]',updated_at timestamptz default now(),updated_by text,gw_seen timestamptz,gw_status jsonb);`;
 // Row-level security: applied to the restricted role used inside authenticated requests.
 const RLS = `do $$ begin if not exists(select 1 from pg_roles where rolname='collation_app') then create role collation_app nologin; end if; end $$;
@@ -206,7 +212,7 @@ ${[
   ["audit", "tenant=app_tn()"],
   ["shares", "tenant=app_tn() and (app_room() is null or room_id=app_room())"],
   ["contacts", "tenant=app_tn() and (app_room() is null or room_id is null or room_id=app_room())"],
-  ...["observers", "incidents", "units", "clips", "radio", "radio_keys", "radio_ctl", "pu_results", "ec8a"].map((t) => [
+  ...["observers", "incidents", "units", "clips", "radio", "radio_keys", "radio_ctl", "pu_results", "ec8a", "room_storage", "tally_log", "loc_trail"].map((t) => [
     t,
     "room_id in (select id from rooms)",
   ]),

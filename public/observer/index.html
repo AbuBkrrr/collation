@@ -28,6 +28,9 @@
         streaming = false,
         rec = null,
         segs = [],
+        REC = { on: false, kbps: 500, seg: 30 }, // how this room wants the video kept (set by the Situation Room)
+        recTag = "",
+        segN = 0,
         rc = null,
         mic = false,
         fbMode = false,
@@ -288,18 +291,37 @@
       function recSeg() {
         if (!stream || !window.MediaRecorder) return;
         const ch = [],
-          r = new MediaRecorder(stream);
+          t0 = Date.now(),
+          k = ++segN;
+        let r;
+        try { r = new MediaRecorder(stream, REC.on ? { videoBitsPerSecond: REC.kbps * 1000, audioBitsPerSecond: 32000 } : undefined); } catch { r = new MediaRecorder(stream); }
         rec = r;
         r.ondataavailable = (e) => e.data.size && ch.push(e.data);
         r.onstop = () => {
-          segs.push(new Blob(ch, { type: "video/webm" }));
-          if (segs.length > 2) segs.shift();
+          const b = new Blob(ch, { type: "video/webm" });
+          if (REC.on) {
+            // everything that is streamed is kept: each piece goes to the Situation Room's storage as soon as it is cut
+            // (and waits on the phone if there is no signal, then goes up by itself)
+            const kind = recTag || "stream";
+            recTag = "";
+            if (b.size > 1500) sendBlob("clip?kind=" + encodeURIComponent(kind) + "&seq=" + k + "&t=" + t0, b, "video/webm").catch((e) => toast("⚠️ Recording upload failed: " + e.message));
+          } else {
+            segs.push(b);
+            if (segs.length > 2) segs.shift();
+          }
           if (streaming && rec === r) recSeg();
         };
         r.start();
-        setTimeout(() => r.state == "recording" && r.stop(), 30000);
+        setTimeout(() => r.state == "recording" && r.stop(), (REC.on ? REC.seg : 30) * 1000);
       }
       async function saveClips(kind) {
+        if (REC.on) {
+          // already being recorded without a gap: cut the piece now and mark it
+          recTag = kind;
+          if (rec && rec.state == "recording") rec.stop();
+          if (rec) toast("📼 Saved to the room's storage.");
+          return;
+        }
         if (rec && rec.state == "recording") {
           const r = rec;
           rec = null;
@@ -330,7 +352,7 @@
           r.stop();
         }
         await new Promise((x) => setTimeout(x, 500));
-        await saveClips("buffer (last 60s)");
+        if (!REC.on) await saveClips("buffer (last 60s)");
         stream?.getTracks().forEach((t) => t.stop());
         stream = null;
         pv.srcObject = null;
@@ -972,6 +994,7 @@ ${CORR ? `<div class="correction-controls"><input id="mi" type="number" inputmod
           A.sig(m);
         });
         EC = await A.get("observer/ec8a").catch(() => []);
+        REC = await A.get("observer/rec").catch(() => REC);
         // Android app: GPS keeps flowing with the screen off (foreground service with a notification)
         const BG = window.Capacitor?.Plugins?.BackgroundGeolocation;
         if (BG)

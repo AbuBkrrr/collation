@@ -82,16 +82,12 @@ app.post(
   auth("obs"),
   h(async (req, res) => {
     if (!req.body?.length) return res.status(400).json({ error: "Empty" });
-    const d = path.join(DATA, "clips", req.u.room);
-    fs.mkdirSync(d, { recursive: true });
-    const f = path.join(d, req.u.id + "_" + Date.now() + "_" + rnd(3) + ".webm");
-    fs.writeFileSync(f, req.body);
-    await q("insert into clips(code,room_id,kind,path) values($1,$2,$3,$4)", [
-      req.u.id,
-      req.u.room,
-      String(req.query.kind || "clip").slice(0, 40),
-      f,
-    ]);
+    const kind = String(req.query.kind || "clip").slice(0, 40), seq = Math.max(0, Math.min(1e6, +req.query.seq || 0)) | 0, t0 = +req.query.t || 0;
+    try {
+      await require("./storage").saveClip(req.u, kind, seq, t0, req.body);
+    } catch (e) {
+      return res.status(502).json({ error: "Could not save the recording: " + e.message });
+    }
     res.json({ ok: 1 });
   }),
 );
@@ -102,7 +98,7 @@ app.get(
     const u = req.u;
     res.json(
       await q(
-        "select id,code,room_id,kind,ts from clips where " +
+        "select id,code,room_id,kind,ts,dest,bytes,seq from clips where " +
           (u.role == "room" ? "room_id=$1" : "room_id in (select id from rooms where tenant=$1)") +
           " order by id desc limit 300",
         [u.role == "room" ? u.id : u.tn],
@@ -122,7 +118,14 @@ app.get(
     )
       return res.sendStatus(404);
     aud(req.u.id, "Downloaded clip " + c.id);
-    res.download(c.path);
+    if (c.dest == "lost") return res.status(410).json({ error: "This recording is no longer available" });
+    try {
+      const o = await require("./storage").openClip(c);
+      if (o.stream) { res.set("Content-Type", "video/webm"); res.set("Content-Disposition", 'attachment; filename="clip-' + c.id + '.webm"'); return o.stream.pipe(res); }
+      res.download(o.file);
+    } catch (e) {
+      res.status(502).json({ error: e.message });
+    }
   }),
 );
 app.post(
