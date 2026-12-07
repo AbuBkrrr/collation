@@ -308,6 +308,14 @@ badge, shown first); the others show why they are quiet — **Offline**, **Reque
 - **Click a tile to expand it:** a large picture with **Sound**, **Hold to talk**, **Request / End live video**,
   the unit's latest figures, and buttons for the other observers at that unit. **Esc** closes it.
 - **Request live from offline units** asks every offline phone in the current view to start its camera.
+- **No tap needed on the phone.** The instant you request live video, the observer's camera starts by itself — the
+  observer doesn't touch anything. The phone still shows **"● LIVE Streaming"** on screen the whole time; that notice,
+  and Android's own camera/microphone indicator dot, cannot be turned off, by this app or any other — that is enforced
+  by the phone itself, to protect both the observer and anyone they are filmed near.
+- **This only works while the observer app is open.** These are the observer's own phones, not devices your platform
+  controls — if the observer has switched to another app or locked the screen, your request waits until they reopen
+  the observer app (the normal case while they are on duty, since that is also where they enter tallies and GPS keeps
+  reporting). The app does not take over the phone or stop the observer using it for anything else at any time.
 
 If the tiles say live video is not set up, ask your platform provider to enable the video server.
 
