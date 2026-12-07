@@ -108,17 +108,16 @@ test("tallies and location are logged and written to files", async () => {
   const hb = (lat, lng) => api("observer/heartbeat", { tok: S.t1, body: { lat, lng, acc: 8, streaming: true } });
   ok(await hb(12.0, 8.5)); ok(await hb(12.0, 8.5)); ok(await hb(12.001, 8.501)); // 2nd is the same spot, same minute: not repeated
   await new Promise((r) => setTimeout(r, 400));
-  const w = ok(await api("storage/export", { tok: S.R, body: {} }));
-  assert.equal(w.tally, 4); assert.equal(w.location, 2);
+  ok(await api("storage/export", { tok: S.R, body: {} }));       // the background writer may already have written some: read every file
   const root = path.join(data, "recordings", S.room.toLowerCase());
-  const all = (d) => fs.readdirSync(path.join(root, d)).flatMap((x) => fs.readdirSync(path.join(root, d, x)).map((f) => path.join(root, d, x, f)));
-  const tcsv = fs.readFileSync(all("tally")[0], "utf8").trim().split("\n");
-  assert.equal(tcsv[0], "id,ts,code,party,added,total,src");
-  assert.equal(tcsv.length, 5);
-  assert.match(tcsv[3], /,APC,30,50,voice$/);
-  assert.match(tcsv[4], /,APC,0,45,edit$/);
-  const lcsv = fs.readFileSync(all("location")[0], "utf8").trim().split("\n");
-  assert.equal(lcsv.length, 3);
+  const all = (d) => fs.readdirSync(path.join(root, d)).flatMap((x) => fs.readdirSync(path.join(root, d, x)).map((f) => path.join(root, d, x, f))).sort();
+  const rows = (d) => all(d).flatMap((f) => fs.readFileSync(f, "utf8").trim().split("\n").slice(1));
+  assert.equal(fs.readFileSync(all("tally")[0], "utf8").split("\n")[0], "id,ts,code,party,added,total,src");
+  const tcsv = rows("tally");
+  assert.equal(tcsv.length, 4);
+  assert.match(tcsv[2], /,APC,30,50,voice$/);
+  assert.match(tcsv[3], /,APC,0,45,edit$/);
+  assert.equal(rows("location").length, 2);
   assert.equal(ok(await api("storage/export", { tok: S.R, body: {} })).tally, 0, "nothing is written twice");
 });
 
