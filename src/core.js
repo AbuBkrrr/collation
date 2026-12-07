@@ -152,7 +152,7 @@ create table if not exists officers(id serial primary key,tenant text,level text
 create table if not exists officer_confirms(id serial primary key,tenant text,officer_id int references officers(id) on delete cascade,ckey text,act text,fig jsonb,orig jsonb,ts timestamptz default now(),unique(officer_id,ckey));
 create table if not exists officer_manual(id serial primary key,tenant text,officer_id int references officers(id) on delete cascade,area text,fig jsonb,boxes int,note text,revs int default 0,ts timestamptz default now(),unique(officer_id,area));
 alter table officers add column if not exists pass_enc text;
-alter table rooms add column if not exists pass_enc text;
+alter table rooms add column if not exists pass_enc text;alter table observers add column if not exists via text;create table if not exists mesh_seen(code text,id text,ts timestamptz default now(),primary key(code,id));
 create table if not exists cmd_users(id serial primary key,name text unique,pass_hash text,active bool default true);
 alter table cmd_users add column if not exists pass_enc text;
 create table if not exists radio_keys(room_id text primary key,key_hash text);

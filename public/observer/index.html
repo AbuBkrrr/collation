@@ -111,7 +111,9 @@
       const Q = () => JSON.parse(localStorage.getItem("q_" + OB.code) || "[]"),
         setQ = (q) => localStorage.setItem("q_" + OB.code, JSON.stringify(q));
       // offline-safe send: queues when the network is down, flushes when back
+      const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       async function send(path, body) {
+        body = { ...body, op: rid(), at: Date.now() };
         try {
           if (!navigator.onLine) throw new TypeError("offline");
           return await A.f(path, { method: "POST", body });
@@ -120,6 +122,7 @@
             const q = Q();
             q.push({ path, body });
             setQ(q);
+            meshOp(path, body);
             toast("📴 Offline — saved, will sync automatically.");
             render();
             return { queued: 1 };
@@ -137,6 +140,7 @@
         for (const x of q) {
           try {
             await A.f(x.path, { method: "POST", body: x.body });
+            meshDrop(x.body && x.body.op);
           } catch (e) {
             if (e instanceof TypeError) keep.push(x);
           }
@@ -386,16 +390,109 @@
         if (m.type == "ice") pcs[m.from]?.addIceCandidate(m.cand).catch(() => {});
       };
       // ---------- GPS + heartbeat ----------
+      // ---------- no internet: keep the GPS trail, pass updates between phones, send everything when signal returns ----------
+      const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "") || d; } catch { return d; } };
+      let netOk = true, okAt = Date.now(), lastRec = null, MESHN = 0, MK = null, MSH = [], MSHX = false, meshPeers = {};
+      const LQ = () => jget("lq_" + OB.code, []);
+      const setLQ = (a) => { try { localStorage.setItem("lq_" + OB.code, JSON.stringify(a.slice(-3000))); } catch {} };
+      const MP = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Mesh;
+      const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
+      const unb64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+      function recordPoint() {                    // while offline: remember where the observer has been (a point per 15 m or per minute)
+        if (!OB || lat == null || lng == null) return;
+        const n = Date.now();
+        if (lastRec && n - lastRec.t < 60000 && Math.abs(lastRec.lat - lat) < 0.00014 && Math.abs(lastRec.lng - lng) < 0.00014) return;
+        lastRec = { t: n, lat, lng };
+        const op = { id: rid(), at: n, k: "loc", lat, lng, acc: Math.round(gacc || 0) };
+        const a = LQ(); a.push(op); setLQ(a);
+        if (!meshLast || n - meshLast > 30000) { meshLast = n; meshAdd(op, true); }
+      }
+      let meshLast = 0;
+      async function flushTrail() {
+        const a = LQ(); if (!a.length) return;
+        const part = a.slice(0, 200);
+        try {
+          const r = await A.f("observer/ops", { method: "POST", body: { ops: part } }), done = new Set(r.done || []);
+          setLQ(LQ().filter((x) => !done.has(x.id)));
+          part.forEach((x) => meshDrop(x.id));
+        } catch {}
+      }
+      // ---- phone-to-phone relay (Android app): updates are sealed so only this observer and the server can read them
+      async function meshKey() {
+        if (MK) return MK;
+        let k = localStorage.getItem("mk_" + OB.code);
+        if (!k && netOk) { try { k = (await A.get("observer/mesh")).key; localStorage.setItem("mk_" + OB.code, k); } catch {} }
+        if (!k || !crypto.subtle) return null;
+        return (MK = await crypto.subtle.importKey("raw", unb64(k), "AES-GCM", false, ["encrypt"]));
+      }
+      const saveMSH = () => { try { localStorage.setItem("mesh_store", JSON.stringify(MSH.slice(-300))); } catch {} };
+      async function meshSeal(op) {
+        const key = await meshKey(); if (!key) return null;
+        const id = op.id, iv = crypto.getRandomValues(new Uint8Array(12)), body = { ...op }; delete body.id;
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(OB.code + "|" + id) }, key, new TextEncoder().encode(JSON.stringify(body))));
+        return { c: OB.code, id, i: b64(iv), d: b64(ct), at: op.at };
+      }
+      async function meshAdd(op, own) {
+        if (!MP()) return;
+        try {
+          const p = await meshSeal(op); if (!p) return;
+          if (op.k == "loc") MSH = MSH.filter((x) => !(x.c == p.c && x.loc));      // only the newest position travels
+          if (op.k == "loc") p.loc = 1;
+          if (!MSH.some((x) => x.id == p.id)) { MSH.push(p); saveMSH(); meshSend(null, { t: "p", p }); }
+        } catch {}
+      }
+      function meshOp(path, b) {
+        if (!MP() || !b || !b.op) return;
+        const k = path == "observer/tally" ? "tally" : path == "observer/tally/edit" ? "edit" : path == "observer/incident" ? "inc" : null;
+        if (!k) return;
+        meshAdd({ id: b.op, at: b.at, k, party: b.party, v: b.v, src: b.src, lat: b.lat, lng: b.lng, note: b.note, silent: b.silent }, true);
+      }
+      function meshDrop(id) { if (id && MSH.some((x) => x.id == id)) { MSH = MSH.filter((x) => x.id != id); saveMSH(); } }
+      function meshSend(to, m) {
+        const P = MP(); if (!P || !MESHN) return;
+        try { P.send({ to: to || "", data: b64(new TextEncoder().encode(JSON.stringify(m))) }); } catch {}
+      }
+      function meshGot(from, text) {
+        let m; try { m = JSON.parse(new TextDecoder().decode(unb64(text))); } catch { return; }
+        if (m.t == "have") {
+          const have = new Set(m.ids || []); MSH.filter((x) => !have.has(x.id)).slice(-120).forEach((x) => meshSend(from, { t: "p", p: x }));
+        } else if (m.t == "p" && m.p && typeof m.p.id == "string" && typeof m.p.c == "string" && m.p.d && m.p.d.length < 4000) {
+          if (Date.now() - (m.p.at || 0) > 864e5 || MSH.some((x) => x.id == m.p.id)) return;
+          const { c, id, i, d, at, loc } = m.p; if (loc) MSH = MSH.filter((x) => !(x.c == c && x.loc));
+          MSH.push({ c, id, i, d, at, loc }); saveMSH(); MESHN && meshSend(null, { t: "p", p: m.p }); render();
+        } else if (m.t == "ack") { const g = new Set(m.ids || []); MSH = MSH.filter((x) => !g.has(x.id)); saveMSH(); }
+      }
+      async function meshUpload() {                // a phone with signal uploads everything it carries
+        const a = MSH.slice(0, 40); if (!a.length) return;
+        try {
+          const r = await A.f("mesh/ingest", { method: "POST", body: { packets: a.map(({ c, id, i, d }) => ({ c, id, i, d })) } }), done = new Set(r.done || []);
+          MSH = MSH.filter((x) => !done.has(x.id)); saveMSH(); meshSend(null, { t: "ack", ids: [...done] });
+        } catch {}
+      }
+      async function meshStart() {
+        const P = MP(); if (!P || MSHX || !OB || !window.crypto || !crypto.subtle) return;
+        MSHX = true; MSH = jget("mesh_store", []).filter((x) => Date.now() - (x.at || 0) < 864e5);
+        try {
+          if (!(await meshKey())) { MSHX = false; return; }
+          P.addListener("data", (e) => meshGot(e.from, e.data));
+          P.addListener("peer", (e) => { MESHN = e.n || 0; if (e.joined) meshSend(e.joined, { t: "have", ids: MSH.map((x) => x.id) }); render(); });
+          await P.start({ name: OB.code + "~" + Math.random().toString(36).slice(2, 6) });
+        } catch { MSHX = false; }
+      }
+      const syncMesh = () => { const P = MP(); if (P && MSHX) { try { P.discover({ on: !netOk }); } catch {} } };
       function hb() {
-        if (navigator.onLine)
-          A.post("observer/heartbeat", { lat, lng, acc: gacc, streaming, pend: OB ? Q().length + BQ : 0 })
-            .then((r) => {
-              if (r.live != LIVEREQ) {
-                LIVEREQ = r.live;
-                render();
-              }
-            })
-            .catch(() => {});
+        const was = netOk;
+        const ok = navigator.onLine
+          ? A.post("observer/heartbeat", { lat, lng, acc: gacc, streaming, pend: OB ? Q().length + BQ : 0 }).then((r) => {
+              if (r.live != LIVEREQ) { LIVEREQ = r.live; render(); }
+              return true;
+            }).catch((e) => !(e instanceof TypeError))
+          : Promise.resolve(false);
+        ok.then((good) => {
+          if (good) { okAt = Date.now(); netOk = true; flushTrail(); meshUpload(); } else { netOk = Date.now() - okAt < 25000; recordPoint(); }
+          if (was != netOk) render();
+          syncMesh();
+        });
       }
       // ---------- voice tally ----------
       async function setTally(p, v, src) {
@@ -921,7 +1018,7 @@
           '<div style="color:#a0aec0;font-size:13px">No tallies yet. Tap Mic and say e.g. “APC 251”, or type below. Each entry adds to that party’s total.</div>';
         $("#app").innerHTML =
           `<div class="observer-layout"><div class="phone-mockup"><div class="notch"></div><div class="phone-screen"><div class="app-header" style="flex-direction:column;align-items:stretch;gap:3px">
-<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:14px;color:#fff">${esc(CFG.appName || CC || "Command Center")}</span><span style="color:${on ? "#68d391" : "#fc8181"};font-size:11px"><i class="fas fa-circle" style="font-size:8px"></i> ${!on ? "Offline" + (pend + BQ ? " · " + (pend + BQ) + " queued" : "") : pend + BQ ? "Syncing " + (pend + BQ) : "Online"}</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:14px;color:#fff">${esc(CFG.appName || CC || "Command Center")}</span><span style="color:${on ? "#68d391" : "#fc8181"};font-size:11px"><i class="fas fa-circle" style="font-size:8px"></i> ${!on || !netOk ? "Offline" + (pend + BQ ? " · " + (pend + BQ) + " queued" : "") + (MP() ? (MESHN ? " · 📡 " + MESHN + " phone" + (MESHN > 1 ? "s" : "") + " nearby" : " · 📡 looking for phones") : "") + (OB && LQ().length ? " · " + LQ().length + " GPS pts saved" : "") : pend + BQ ? "Syncing " + (pend + BQ) : "Online"}</span></div>
 <div style="display:flex;justify-content:space-between;align-items:center;color:#a0aec0;font-size:11px"><span><i class="fas fa-building-columns" style="font-size:10px"></i> ${esc(OB.room_name || OB.room_id)}</span><span class="mono">${esc(OB.code)}</span></div><div style="color:#fff;font-weight:700;font-size:14px;line-height:1.25;margin-top:2px"><i class="fas fa-location-dot" style="color:#f6ad55;font-size:12px"></i> PU ${esc(OB.pu)}${OB.pu_name ? " · " + esc(OB.pu_name) : ""}</div>${OB.ward || OB.lga ? `<div style="color:#a0aec0;font-size:11px">${esc([OB.ward, OB.lga].filter(Boolean).join(" · "))}</div>` : ""}</div>
 <div class="app-content">${LIVEREQ && !streaming ? `<button class="btn-report" style="background:#e53e3e" onclick="startStream()"><i class="fas fa-video"></i> Situation Room requests LIVE VIDEO — tap to start</button>` : ""}<div style="font-size:12px;color:#a0aec0"><i class="fas fa-location-dot"></i> ${esc(OB.lga)} LGA · ${esc(OB.ward)} Ward</div>
 <div class="camera-view" id="camSlot"><div class="camera-overlay"><span style="color:${streaming ? "#fc8181" : "#fff"}">${streaming ? "● LIVE Streaming" : "Ready"}</span><span>${lat != null ? lat.toFixed(4) + ", " + lng.toFixed(4) : "GPS…"}</span></div><div class="stream-controls">${streaming ? '<button style="background:#e53e3e;color:#fff" onclick="stopStream()">⏹ Stop Stream</button>' : '<button style="background:#38a169;color:#fff" onclick="startStream()">▶ Start Stream</button>'}</div></div>
@@ -1020,6 +1117,7 @@ ${CORR ? `<div class="correction-controls"><input id="mi" type="number" inputmod
           );
         // heartbeat + GPS: every 15 s, every 5 s while streaming; queued items retried every 5 s
         let lastHb = 0;
+        meshStart();
         setInterval(() => {
           if (streaming || Date.now() - lastHb > 14000) {
             lastHb = Date.now();
@@ -1033,6 +1131,7 @@ ${CORR ? `<div class="correction-controls"><input id="mi" type="number" inputmod
           if (c) c.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         }, 1000);
         addEventListener("online", () => {
+          hb();
           flush();
           render();
         });

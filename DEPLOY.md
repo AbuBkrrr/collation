@@ -142,3 +142,6 @@ Google Cloud Storage and S3 need nothing on the server (each room supplies its o
 - **OneDrive** (Entra / Azure portal, App registrations, any organisational directory and personal Microsoft accounts, Web redirect, delegated permissions `Files.ReadWrite`, `offline_access`, `User.Read`, then a client secret): `MS_CLIENT_ID`, `MS_CLIENT_SECRET`.
 - **Dropbox** (dropbox.com/developers, create app, scoped access; permissions `files.content.write`, `files.content.read`, `account_info.read`): `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`.
 Recordings of a room go to `My Situation Room/<room id>/…` in the connected account. Consumer accounts have limited space (about 180 GB for 100 observers over 8 hours); use Google Cloud Storage or S3 for large operations.
+
+## Working without internet (observers)
+Nothing to configure on the server. The observer app keeps the GPS trail and every action with its real time and uploads them when signal returns (`POST /api/observer/ops`). In the Android app, phones near each other also relay sealed updates (`POST /api/mesh/ingest`) using Google Nearby Connections. This needs a fresh APK build (the native part changed): push to the repo and let CI build, then reinstall the observer APK on the phones.

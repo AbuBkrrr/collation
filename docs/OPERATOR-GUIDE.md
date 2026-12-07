@@ -260,6 +260,22 @@ Tell each supervisor to set this up and run the test during your pre-election ch
 appear in **Export & Archive** and in the room's data download, and can be downloaded from there, whether they are
 on the server or in the cloud.
 
+### 6c. When an observer loses internet
+
+Observers do not disappear when the network drops.
+
+- **The phone keeps working.** It keeps recording the GPS trail, tallies, corrections and incident reports, each with the
+  **real time it happened**. The moment signal returns, everything is sent and the route is filled in. Nothing counts twice.
+- **You see it.** The observer's marker turns grey and reads *"Offline since 14:02 · last position 14:02"*. When the
+  trail arrives it appears on the map as if it had been live.
+- **Phone-to-phone relay (Android app).** If the observer has no signal but another observer's phone is within Bluetooth /
+  Wi-Fi range (roughly 20–100 m, less through walls), the phones **pass each other's updates along**, like a mesh. Whichever phone has
+  signal first sends the bundle in. The observer's position, tallies and SOS then appear on your dashboard marked
+  *"📡 position relayed by neighbouring phones"*. Updates are sealed: the phones that carry them cannot read or change them.
+- **Limits, honestly.** This needs the Android app (not the browser version), a phone with Google Play Services, Bluetooth and
+  location switched on, and at least one phone in range that has signal. A polling unit with no signal and no neighbour
+  keeps everything on the phone until it gets signal. Video cannot be relayed this way.
+
 ### 6a. Share a live view with people outside the system
 
 ![Share Live View](img/09-share.png)

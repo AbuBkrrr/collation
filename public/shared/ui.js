@@ -198,6 +198,12 @@ const st = (o) => {
   const a = Date.now() - (o.seen ? new Date(o.seen) : 0);
   return !o.seen ? "Offline" : a < 30000 ? "Live" : a < 300000 ? "Idle" : "Offline";
 };
+// "offline since 14:02 · last position 14:02" and a note when the position came through neighbouring phones
+const seenTxt = (o) => {
+  if (!o.seen) return "";
+  const t = new Date(o.seen), hm = t.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), s = st(o);
+  return (s == "Offline" ? "Offline since " + hm + (o.lat != null ? " · last position " + hm : "") : "") + (o.via == "mesh" ? (s == "Offline" ? " · " : "") + "📡 position relayed by neighbouring phones" : "");
+};
 const pill = (s) =>
   `<span class="pill ${{ Live: "g", Idle: "a", Offline: "s", active: "g", inactive: "s", suspended: "a", Online: "g" }[s] || "s"}">${s}</span>`;
 const tot = (o) => Object.values(o.t || {}).reduce((a, x) => a + x.v, 0),
@@ -392,7 +398,7 @@ function mapMount() {
       L.circleMarker([o.lat, o.lng], ic(o.streaming ? "red" : s == "Live" ? "" : s == "Idle" ? "amber" : "grey"))
         .addTo(mgrp)
         .bindPopup(
-          `<b>${esc(o.code)}</b><br>${esc(o.lga)} · PU ${esc(o.pu)}<br>${s}${o.acc != null ? " · GPS ±" + o.acc + " m" : ""}<br><a href="#" onclick="pinpoint(${o.lat},${o.lng});return false">📍 Pinpoint (satellite)</a> · <a href="#" onclick="selObs('${o.code}');return false">Open feed / talkback</a><br>${sv(o.lat, o.lng)}`,
+          `<b>${esc(o.code)}</b><br>${esc(o.lga)} · PU ${esc(o.pu)}<br>${s}${o.acc != null ? " · GPS ±" + o.acc + " m" : ""}<br>${seenTxt(o) ? "<i>" + seenTxt(o) + "</i><br>" : ""}<a href="#" onclick="pinpoint(${o.lat},${o.lng});return false">📍 Pinpoint (satellite)</a> · <a href="#" onclick="selObs('${o.code}');return false">Open feed / talkback</a><br>${sv(o.lat, o.lng)}`,
         );
       // GPS accuracy ring: the observer is inside this circle
       if (o.acc != null && o.acc <= 500)
