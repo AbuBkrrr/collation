@@ -1073,6 +1073,8 @@ ${CORR ? `<div class="correction-controls"><input id="mi" type="number" inputmod
           }
         }
         A.role = "obs";
+        try { window.Capacitor?.Plugins?.LiveWatch?.start({ base: BASE || location.origin, token: A.tok }); } catch {}
+        addEventListener("visibilitychange", () => document.visibilityState == "visible" && hb());
         A.ws((m) => {
           if (m.type == "changed") return load();
           if (m.type == "live") {

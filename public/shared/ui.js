@@ -144,6 +144,7 @@ const A = {
   },
 };
 function logout() {
+  try { window.Capacitor?.Plugins?.LiveWatch?.stop(); } catch {}
   window.Wall?.stopAll();
   sessionStorage.removeItem("t");
   try { localStorage.removeItem("ob_cache"); } catch {}

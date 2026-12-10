@@ -312,10 +312,12 @@ badge, shown first); the others show why they are quiet — **Offline**, **Reque
   observer doesn't touch anything. The phone still shows **"● LIVE Streaming"** on screen the whole time; that notice,
   and Android's own camera/microphone indicator dot, cannot be turned off, by this app or any other — that is enforced
   by the phone itself, to protect both the observer and anyone they are filmed near.
-- **This only works while the observer app is open.** These are the observer's own phones, not devices your platform
-  controls — if the observer has switched to another app or locked the screen, your request waits until they reopen
-  the observer app (the normal case while they are on duty, since that is also where they enter tallies and GPS keeps
-  reporting). The app does not take over the phone or stop the observer using it for anything else at any time.
+- **If the observer has switched to another app or locked the screen, the phone rings like an incoming call** —
+  loud, vibrating, breaking through the lock screen — until they look at it. The moment they do, the camera starts
+  with no further tap. This is the limit of what Android allows: no app, including this one, can open a camera or
+  microphone without the phone being looked at first — that is a safeguard Android enforces for every app, on
+  purpose, and nothing here tries to get around it. The app never takes over the phone or stops the observer using
+  it for anything else; it only asks, as insistently as a phone call does.
 
 If the tiles say live video is not set up, ask your platform provider to enable the video server.
 

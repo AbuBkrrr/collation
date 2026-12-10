@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MeshPlugin.class);
+        registerPlugin(LiveWatchPlugin.class);
         super.onCreate(savedInstanceState);
         List<String> need = new ArrayList<>();
         String[] want = { Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO };
@@ -36,5 +37,17 @@ public class MainActivity extends BridgeActivity {
             if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED && !need.contains(p)) need.add(p);
         }
         if (!need.isEmpty()) ActivityCompat.requestPermissions(this, need.toArray(new String[0]), 9701);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        LiveWatchService.foreground = true;
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        LiveWatchService.foreground = false;
     }
 }
