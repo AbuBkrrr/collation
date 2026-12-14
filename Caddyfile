@@ -1,3 +1,19 @@
+# ── Public marketing site ──────────────────────────────────────────────
+# Served at SITE_DOMAIN (e.g. "statesecurity.com.ng www.statesecurity.com.ng").
+# Static files live in ./public-site, mounted at /srv/public. When SITE_DOMAIN
+# is unset this falls back to an internal-only listener and does nothing.
+{$SITE_DOMAIN:http://localhost:8088} {
+	{$CADDY_TLS}
+	root * /srv/public
+	file_server
+	encode gzip
+	header {
+		-Server
+		-X-Powered-By
+	}
+}
+
+# ── Application (behind login + two-step) ───────────────────────────────
 {$DOMAIN} {
 	{$CADDY_TLS}
 	# Auto-HTTPS (Let's Encrypt) is on by default. The app sets the security headers
