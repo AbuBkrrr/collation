@@ -862,13 +862,15 @@
           };
         if (SR && !fbMode && navigator.onLine) {
           rc = new SR();
+          let srNet = 0; // transient-error retries before dropping to the slower offline engine
           rc.continuous = true;
           rc.interimResults = true; // show the words as they are heard
-          rc.lang = "en-NG";
+          rc.lang = "en-NG"; // Nigerian English; falls back to en-US below if a device's recognizer lacks it
           rc.onstart = () => vstat("🎤 Listening — say e.g. “APC twenty”");
           rc.onresult = (e) => {
             let interim = "";
             LASTHEARD = Date.now();
+            srNet = 0; // heard something — the fast path is healthy
             for (let i = e.resultIndex; i < e.results.length; i++)
               if (e.results[i].isFinal) parseVoice(e.results[i][0].transcript);
               else interim += e.results[i][0].transcript;
@@ -881,8 +883,15 @@
               } catch {}
           };
           rc.onerror = (e) => {
-            if (["network", "service-not-allowed", "language-not-supported"].includes(e.error)) offline("Switching to offline speech…");
-            else if (e.error == "not-allowed") {
+            if (e.error == "language-not-supported" && rc.lang != "en-US") {
+              rc.lang = "en-US"; // this device's recognizer has no en-NG — retry on en-US (same fast on-device engine) before dropping to the slow offline path
+              try { rc.stop(); } catch {} // onend restarts it with the new language
+              return;
+            }
+            if (["network", "service-not-allowed", "language-not-supported"].includes(e.error)) {
+              if (e.error == "network" && navigator.onLine && srNet++ < 3) { vstat("🎤 Listening…"); return; } // transient blip — onend restarts the fast recognizer instead of latching to the slow engine for the whole session
+              offline("Switching to offline speech…");
+            } else if (e.error == "not-allowed") {
               mic = false;
               vstat("🎤 Microphone blocked — allow it in the app / browser settings, then tap Mic again.");
               render();
