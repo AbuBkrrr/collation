@@ -399,7 +399,7 @@ function mapMount() {
       L.circleMarker([o.lat, o.lng], ic(o.streaming ? "red" : s == "Live" ? "" : s == "Idle" ? "amber" : "grey"))
         .addTo(mgrp)
         .bindPopup(
-          `<b>${esc(o.code)}</b><br>${esc(o.lga)} · PU ${esc(o.pu)}<br>${s}${o.acc != null ? " · GPS ±" + o.acc + " m" : ""}<br>${seenTxt(o) ? "<i>" + seenTxt(o) + "</i><br>" : ""}<a href="#" onclick="pinpoint(${o.lat},${o.lng});return false">📍 Pinpoint (satellite)</a> · <a href="#" onclick="selObs('${o.code}');return false">Open feed / talkback</a><br>${sv(o.lat, o.lng)}`,
+          `<b>${esc(o.code)}</b><br>📍 ${[o.pu_name, o.ward, o.lga].filter(Boolean).map(esc).join(" · ") || "PU " + esc(o.pu)}<br>${s}${o.acc != null ? " · GPS ±" + o.acc + " m" : ""}<br>${seenTxt(o) ? "<i>" + seenTxt(o) + "</i><br>" : ""}<a href="#" onclick="pinpoint(${o.lat},${o.lng});return false">📍 Pinpoint (satellite)</a> · <a href="#" onclick="selObs('${o.code}');return false">Open feed / talkback</a><br>${sv(o.lat, o.lng)}`,
         );
       // GPS accuracy ring: the observer is inside this circle
       if (o.acc != null && o.acc <= 500)
@@ -414,10 +414,8 @@ function mapMount() {
           .bindPopup(
             "<b>🔴 " +
               esc(i.type) +
-              "</b><br>" +
-              esc(i.lga) +
-              " · PU " +
-              esc(i.pu) +
+              "</b><br>📍 " +
+              ([i.pu_name, i.ward, i.lga].filter(Boolean).map(esc).join(" · ") || "PU " + esc(i.pu)) +
               "<br>" +
               sv(i.lat, i.lng),
           );
