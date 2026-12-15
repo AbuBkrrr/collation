@@ -41,6 +41,7 @@ services:
       PARTIES: ${PARTIES}
       TURN_HOST: ${DOMAIN}
       TURN_SECRET: ${TURN_SECRET}
+      TURN_TLS: ${TURN_TLS:-}
       LIVEKIT_URL: wss://${DOMAIN}/lk
       LIVEKIT_INTERNAL_URL: http://livekit:7880
       LIVEKIT_API_KEY: ${LK_KEY}
