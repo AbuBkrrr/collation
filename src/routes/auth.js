@@ -19,13 +19,18 @@ app.get(
       } catch {}
       if (tk) {
         const us = Math.floor(Date.now() / 1000) + 86400 + ":" + tk.id;
+        const urls = [
+          "turn:" + E.TURN_HOST + ":3478?transport=udp",
+          "turn:" + E.TURN_HOST + ":3478?transport=tcp",
+        ];
+        // Last-resort relay over TLS/443-style port — only reached when the UDP/TCP
+        // paths above fail (locked-down firewalls). Advertised only once coturn is
+        // actually listening on TLS (TURN_TLS=1 on the VPS), so it never dangles.
+        if (E.TURN_TLS) urls.push("turns:" + E.TURN_HOST + ":5349?transport=tcp");
         ice = [
           { urls: "stun:" + E.TURN_HOST + ":3478" },
           {
-            urls: [
-              "turn:" + E.TURN_HOST + ":3478?transport=udp",
-              "turn:" + E.TURN_HOST + ":3478?transport=tcp",
-            ],
+            urls,
             username: us,
             credential: crypto.createHmac("sha1", E.TURN_SECRET).update(us).digest("base64"),
           },
