@@ -188,8 +188,25 @@
       }
       // ---------- camera / WebRTC / clips ----------
       // camera + microphone in ONE request, asked the moment the observer taps (not after the network set-up)
+      // ---- network-aware video quality: HD on strong links (Wi-Fi / 4G / 5G), small on 2G/3G/data-saver ----
+      function NET() {
+        const c = navigator.connection;
+        if (!c) return "high"; // no hint (desktop / Wi-Fi) -> assume a good link
+        if (c.saveData) return "low";
+        const e = c.effectiveType || "";
+        if (e === "slow-2g" || e === "2g") return "low";
+        if (e === "3g") return "mid";
+        if (c.downlink != null && c.downlink < 2) return "mid"; // marginal 4G
+        return "high"; // 4G / 5G / Wi-Fi
+      }
+      const CAPV = (t) =>
+        t === "high"
+          ? { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } }
+          : t === "mid"
+            ? { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24, max: 24 } }
+            : { facingMode: { ideal: "environment" }, width: { ideal: 320 }, height: { ideal: 180 }, frameRate: { ideal: 12, max: 15 } };
       async function getAv() {
-        const video = { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 20 } };
+        const video = CAPV(NET());
         try {
           return await navigator.mediaDevices.getUserMedia({ video, audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         } catch (e) {
@@ -205,14 +222,28 @@
           await loadScript("/vendor/livekit-client.umd.js");
           const { Room, RoomEvent, Track, VideoPresets } = LivekitClient,
             r = await A.post("livekit/token", {});
+          const nt = NET(),
+            vLayers =
+              nt === "high"
+                ? [VideoPresets.h180, VideoPresets.h360, VideoPresets.h720]
+                : nt === "mid"
+                  ? [VideoPresets.h180, VideoPresets.h360]
+                  : [VideoPresets.h180],
+            vEnc =
+              nt === "high"
+                ? { maxBitrate: 2_500_000, maxFramerate: 30 }
+                : nt === "mid"
+                  ? { maxBitrate: 900_000, maxFramerate: 24 }
+                  : { maxBitrate: 400_000, maxFramerate: 15 };
           lk = new Room({
             adaptiveStream: true,
             dynacast: true,
             publishDefaults: {
               simulcast: true,
-              // 360p main layer + 180p fallback: watchable on 3G, ~0.5 Mbps at most (WhatsApp-call class)
-              videoSimulcastLayers: [VideoPresets.h180],
-              videoEncoding: { maxBitrate: 500000, maxFramerate: 15 },
+              // Quality follows the link: HD 720p on Wi-Fi/4G/5G, 360p on 3G, 180p on 2G/data-saver.
+              // LiveKit's congestion control drops the top layers automatically if the uplink weakens mid-stream.
+              videoSimulcastLayers: vLayers,
+              videoEncoding: vEnc,
             },
           });
           // talk-back: play whatever the Situation Room / Command Center / a shared viewer says
@@ -270,12 +301,7 @@
         if (CFG.lk) return startLK();
         try {
           stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: "environment",
-              width: { ideal: 640 },
-              height: { ideal: 360 },
-              frameRate: { ideal: 15, max: 20 },
-            },
+            video: CAPV(NET()),
             audio: true,
           });
         } catch {
@@ -375,7 +401,7 @@
             if (t.kind == "video") {
               const p = s.getParameters();
               p.encodings = p.encodings?.length ? p.encodings : [{}];
-              p.encodings[0].maxBitrate = 450000;
+              p.encodings[0].maxBitrate = NET() === "high" ? 2500000 : NET() === "mid" ? 900000 : 400000;
               s.setParameters(p).catch(() => {});
             }
           });
