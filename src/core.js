@@ -191,7 +191,18 @@ create table if not exists tally_log(id serial primary key,ts timestamptz defaul
 create index if not exists tally_log_room on tally_log(room_id,id);
 create table if not exists loc_trail(id serial primary key,ts timestamptz default now(),code text,room_id text,lat float8,lng float8,acc int);
 create index if not exists loc_trail_room on loc_trail(room_id,id);
-create table if not exists radio_ctl(room_id text primary key references rooms(id),power bool default false,freq float8,mode text default 'fm',squelch int default 40,presets jsonb default '[]',updated_at timestamptz default now(),updated_by text,gw_seen timestamptz,gw_status jsonb);`;
+create table if not exists radio_ctl(room_id text primary key references rooms(id),power bool default false,freq float8,mode text default 'fm',squelch int default 40,presets jsonb default '[]',updated_at timestamptz default now(),updated_by text,gw_seen timestamptz,gw_status jsonb);
+-- inter-agency integration: one row per connected partner (government system etc.).
+-- in_token: public id in the inbound URL; key_hash: bcrypt of the inbound API key;
+-- hmac_enc: sealed shared HMAC secret (signs out, verifies in); auth_enc: sealed JSON of
+-- outbound creds (their key / OAuth / mTLS refs). direction in|out|both; transport rest|soap|email_sftp.
+create table if not exists integration_partners(id serial primary key,tenant text,name text,agency text,direction text default 'both',transport text default 'rest',auth_type text default 'apikey',endpoint text,field_map jsonb default '{}',in_token text unique,key_hash text,hmac_enc text,auth_enc text,enabled bool default true,created_by text,created_at timestamptz default now(),last_in timestamptz,last_out timestamptz);
+create index if not exists integ_partner_tn on integration_partners(tenant);
+-- outbound delivery queue: an incident create/dispatch/resolve fans out one row per enabled outbound partner.
+create table if not exists integration_outbox(id serial primary key,tenant text,partner_id int references integration_partners(id) on delete cascade,event text,payload jsonb,status text default 'pending',attempts int default 0,next_at timestamptz default now(),last_code int,last_error text,created_at timestamptz default now(),delivered_at timestamptz);
+create index if not exists integ_outbox_due on integration_outbox(status,next_at);
+-- inbound audit: every incident accepted from a partner (for traceability / de-dupe visibility).
+create table if not exists integration_inbox(id serial primary key,tenant text,partner_id int references integration_partners(id) on delete cascade,ext_id text,incident_id int,ok bool,note text,ts timestamptz default now());`;
 // Row-level security: applied to the restricted role used inside authenticated requests.
 const RLS = `do $$ begin if not exists(select 1 from pg_roles where rolname='collation_app') then create role collation_app nologin; end if; end $$;
 do $$ begin execute format('grant collation_app to %I', current_user); exception when others then null; end $$;
@@ -218,6 +229,9 @@ ${[
     "room_id in (select id from rooms)",
   ]),
   ["tallies", "code in (select code from observers)"],
+  ["integration_partners", "tenant=app_tn()"],
+  ["integration_outbox", "tenant=app_tn()"],
+  ["integration_inbox", "tenant=app_tn()"],
 ]
   .map(
     ([t, p]) =>
@@ -395,7 +409,9 @@ const tnOf = async (u) =>
       : (
           await q("select r.tenant from observers o join rooms r on r.id=o.room_id where o.code=$1", [u.id])
         )[0]?.tenant;
-const bus = { notify: () => {}, dirty: () => {} };
+// notify/dirty: live WebSocket pushes (set in ws.js). incident: fan-out to integration
+// partners (set in routes/integrations.js). All are no-ops until their module loads.
+const bus = { notify: () => {}, dirty: () => {}, incident: () => {} };
 app.use("/api", (req, res, next) => {
   if (req.method != "GET" && !req.path.startsWith("/observer/heartbeat"))
     res.on("finish", () => {

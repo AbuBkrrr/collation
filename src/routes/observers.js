@@ -310,6 +310,7 @@ app.post(
       ],
     );
     aud(o.code, "Incident " + i.id);
+    bus.incident("created", i); // fan out to any inter-agency partners
     res.json(i);
   }),
 );
