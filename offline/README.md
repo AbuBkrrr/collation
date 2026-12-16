@@ -38,10 +38,11 @@ The three Android apps are **baked into the image** and served on the LAN from t
 They are also copied into `installers/` in the bundle so you can sideload them directly (USB, MDM).
 `build-bundle.sh` fails if any APK is missing, so the image never ships without them.
 
-> **Windows (.exe):** the repo ships no packaged Windows client `.exe` — Windows support is the
-> server installer `mobile/setup-windows.ps1` (for running the stack on a Windows host, not needed
-> for this Linux/Docker air-gapped server). If a `.exe`/`.msi` is added to the repo it is staged into
-> `installers/` automatically.
+> **Windows (.exe):** the Situation Room / Command desktop client is built from `desktop/` (Electron)
+> and staged into `installers/` as `MySituationRoom-win-x64.zip` — unzip on the PC and run
+> `My Situation Room.exe` (portable, no install). `build-bundle.sh` builds it automatically
+> (set `SKIP_DESKTOP=1` to omit). `mobile/setup-windows.ps1` remains the installer for running the
+> *server* on a Windows host (not needed for this Linux/Docker air-gapped server).
 
 ## Build it (on a machine WITH Docker + internet)
 

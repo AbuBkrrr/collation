@@ -39,12 +39,17 @@ for a in observer room officer; do
 done
 [ -n "$missing" ] && { echo "ERROR: missing APK(s):$missing — build them (mobile/build-apk.sh) or git pull the CI-built ones first."; exit 1; }
 echo "    APKs present: observer.apk room.apk officer.apk (baked into the image, served at /download/*)"
-# Any Windows installer(s) present are staged alongside the bundle for LAN distribution. None is
-# required; if you add a packaged .exe/.msi later it is picked up automatically.
-shopt -s nullglob
-EXES=( *.exe *.msi apks/*.exe mobile/*.exe )
-shopt -u nullglob
-if [ "${#EXES[@]}" -gt 0 ]; then echo "    Windows installer(s): ${EXES[*]}"; else echo "    Windows installer(s): none in repo (Windows server install is mobile/setup-windows.ps1)"; fi
+# Windows desktop client (.exe). Built from desktop/ unless SKIP_DESKTOP=1. The portable app is a
+# folder (Electron runtime + My Situation Room.exe), shipped as a zip. Set SKIP_DESKTOP=1 to omit it.
+DESKTOP_ZIP=""
+if [ "${SKIP_DESKTOP:-0}" != "1" ] && [ -f desktop/build-exe.sh ]; then
+  echo "    Building Windows desktop client (desktop/build-exe.sh) ..."
+  ( cd desktop && bash build-exe.sh )
+  DESKTOP_ZIP="$(ls desktop/dist/MySituationRoom-win-x64.zip 2>/dev/null | head -1)"
+  [ -n "$DESKTOP_ZIP" ] && echo "    Windows desktop client: $DESKTOP_ZIP" || echo "    WARNING: desktop build produced no zip"
+else
+  echo "    Windows desktop client: skipped (SKIP_DESKTOP=1)"
+fi
 
 echo "==> [1/4] Building the app image ($APP_TAG) ..."
 docker build -t "$APP_TAG" .
@@ -70,7 +75,7 @@ chmod +x "$bundle/load-and-run.sh"
 # the raw files even outside the running server. The server itself serves the in-image copies.
 mkdir -p "$bundle/installers"
 cp apks/observer.apk apks/room.apk apks/officer.apk "$bundle/installers/" 2>/dev/null || true
-for e in "${EXES[@]:-}"; do [ -n "$e" ] && [ -f "$e" ] && cp "$e" "$bundle/installers/"; done
+[ -n "$DESKTOP_ZIP" ] && [ -f "$DESKTOP_ZIP" ] && cp "$DESKTOP_ZIP" "$bundle/installers/"
 echo "    staged installers: $(ls "$bundle/installers" 2>/dev/null | tr '\n' ' ')"
 
 # Manifest: exact image list + checksums, so the offline operator can verify the transfer.
