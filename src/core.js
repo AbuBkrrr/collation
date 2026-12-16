@@ -196,8 +196,9 @@ create table if not exists radio_ctl(room_id text primary key references rooms(i
 -- in_token: public id in the inbound URL; key_hash: bcrypt of the inbound API key;
 -- hmac_enc: sealed shared HMAC secret (signs out, verifies in); auth_enc: sealed JSON of
 -- outbound creds (their key / OAuth / mTLS refs). direction in|out|both; transport rest|soap|email_sftp.
-create table if not exists integration_partners(id serial primary key,tenant text,name text,agency text,direction text default 'both',transport text default 'rest',auth_type text default 'apikey',endpoint text,field_map jsonb default '{}',in_token text unique,key_hash text,hmac_enc text,auth_enc text,enabled bool default true,created_by text,created_at timestamptz default now(),last_in timestamptz,last_out timestamptz);
+create table if not exists integration_partners(id serial primary key,tenant text,name text,agency text,direction text default 'both',transport text default 'rest',auth_type text default 'apikey',endpoint text,field_map jsonb default '{}',scopes jsonb default '["incidents"]',in_token text unique,key_hash text,hmac_enc text,auth_enc text,enabled bool default true,created_by text,created_at timestamptz default now(),last_in timestamptz,last_out timestamptz);
 create index if not exists integ_partner_tn on integration_partners(tenant);
+alter table integration_partners add column if not exists scopes jsonb default '["incidents"]';
 -- outbound delivery queue: an incident create/dispatch/resolve fans out one row per enabled outbound partner.
 create table if not exists integration_outbox(id serial primary key,tenant text,partner_id int references integration_partners(id) on delete cascade,event text,payload jsonb,status text default 'pending',attempts int default 0,next_at timestamptz default now(),last_code int,last_error text,created_at timestamptz default now(),delivered_at timestamptz);
 create index if not exists integ_outbox_due on integration_outbox(status,next_at);

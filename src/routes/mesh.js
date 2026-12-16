@@ -19,6 +19,7 @@ async function applyOp(o, op, via) {
     if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180) || (lat == 0 && lng == 0)) return false;
     await qsys("insert into loc_trail(code,room_id,lat,lng,acc,ts) values($1,$2,$3,$4,$5,to_timestamp($6/1000.0))", [o.code, o.room_id, lat, lng, acc, at]);
     await qsys("update observers set lat=$2,lng=$3,acc=$4,seen=to_timestamp($5/1000.0),via=$6 where code=$1 and (seen is null or seen<=to_timestamp($5/1000.0))", [o.code, lat, lng, acc, at, via]);
+    bus.share("map", o.room_id, { code: o.code, lat, lng, acc });
     return true;
   }
   if (k == "tally") {
@@ -29,6 +30,7 @@ async function applyOp(o, op, via) {
        on conflict (code,party) do update set v=tallies.v+excluded.v,
          hist=tallies.hist||jsonb_build_array(jsonb_build_object('v',tallies.v+excluded.v,'add',excluded.v,'ts',$4::bigint,'src',$5::text)) returning v`, [o.code, party, v, at, src]);
     await qsys("insert into tally_log(code,room_id,party,added,total,src,ts) values($1,$2,$3,$4,$5,$6,to_timestamp($7/1000.0))", [o.code, o.room_id, party, v, r.v, src, at]);
+    bus.share("tally", o.room_id, { code: o.code, party, added: v, total: r.v, src });
     return true;
   }
   if (k == "edit") {
@@ -37,6 +39,7 @@ async function applyOp(o, op, via) {
     const r = await qsys("update tallies set v=$3,edits=edits+1,hist=hist||$4::jsonb where code=$1 and party=$2 returning 1", [o.code, party, v, JSON.stringify([{ v, ts: at, src: "edit" }])]);
     if (!r.length) return false;
     await qsys("insert into tally_log(code,room_id,party,added,total,src,ts) values($1,$2,$3,0,$4,'edit',to_timestamp($5/1000.0))", [o.code, o.room_id, party, v, at]);
+    bus.share("tally", o.room_id, { code: o.code, party, added: 0, total: v, src: "edit" });
     return true;
   }
   if (k == "inc") {

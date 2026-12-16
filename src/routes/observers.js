@@ -210,6 +210,7 @@ function trail(code, room, lat, lng, acc) {
   if (p && now - p.t < 60000 && Math.abs(p.lat - lat) < 0.00014 && Math.abs(p.lng - lng) < 0.00014) return;
   lastPt[code] = { t: now, lat, lng };
   qsys("insert into loc_trail(code,room_id,lat,lng,acc) values($1,$2,$3,$4,$5)", [code, room, lat, lng, acc]).catch(() => {});
+  bus.share("map", room, { code, lat, lng, acc }); // share GPS position if a partner opted into "map"
 }
 app.post(
   "/api/observer/heartbeat",
@@ -264,6 +265,7 @@ app.post(
         [req.u.id, party, v, atOf(req.body), src],
       );
     qsys("insert into tally_log(code,room_id,party,added,total,src,ts) values($1,$2,$3,$4,$5,$6,to_timestamp($7/1000.0))", [req.u.id, req.u.room, party, v, r.rows[0].v, src, atOf(req.body)]).catch(() => {});
+    bus.share("tally", req.u.room, { code: req.u.id, party, added: v, total: r.rows[0].v, src }); // share if a partner opted into "tally"
     const [x] = await q(
       "select sum(v)::int s,(select reg from observers where code=$1) reg from tallies where code=$1",
       [req.u.id],
@@ -285,6 +287,7 @@ app.post(
     );
     if (!r.rowCount) return res.status(404).json({ error: "Enter a figure for " + party + " first" });
     qsys("insert into tally_log(code,room_id,party,added,total,src,ts) values($1,$2,$3,$4,$5,'edit',to_timestamp($6/1000.0))", [req.u.id, req.u.room, party, 0, v, atOf(req.body)]).catch(() => {});
+    bus.share("tally", req.u.room, { code: req.u.id, party, added: 0, total: v, src: "edit" });
     res.json({ ok: 1 });
   }),
 );

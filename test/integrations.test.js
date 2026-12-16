@@ -4,7 +4,7 @@
 // when a TEST_DATABASE_URL is available.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { isPrivateIp, assertSafe, wireIncident } = require("../src/routes/integrations");
+const { isPrivateIp, assertSafe, wireIncident, cleanScopes } = require("../src/routes/integrations");
 
 test("isPrivateIp blocks loopback / private / link-local / metadata", () => {
   for (const ip of [
@@ -32,8 +32,22 @@ test("wireIncident produces a stable shape", () => {
     ts: new Date("2026-01-02T03:04:05Z"),
   });
   assert.equal(w.source, "mysituationroom");
+  assert.equal(w.kind, "incidents");
   assert.equal(w.event, "dispatched");
   assert.equal(w.id, 7);
   assert.equal(w.status, "dispatched");
   assert.equal(w.ts, "2026-01-02T03:04:05.000Z");
+});
+
+test("cleanScopes normalises admin input to known kinds", () => {
+  assert.deepEqual(cleanScopes(["incidents", "map"]), ["incidents", "map"]);
+  assert.deepEqual(cleanScopes("tally,video"), ["tally", "video"]);
+  assert.deepEqual(cleanScopes('["map"]'), ["map"]);
+  // "all" collapses to just ["all"]; order follows the canonical kind list
+  assert.deepEqual(cleanScopes(["map", "all", "tally"]), ["all"]);
+  assert.deepEqual(cleanScopes(["VIDEO", " Map "]), ["video", "map"]);
+  // unknown / empty falls back to incidents so a partner is never left with nothing
+  assert.deepEqual(cleanScopes(["nonsense"]), ["incidents"]);
+  assert.deepEqual(cleanScopes([]), ["incidents"]);
+  assert.deepEqual(cleanScopes(undefined), ["incidents"]);
 });

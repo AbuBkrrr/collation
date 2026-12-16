@@ -396,6 +396,7 @@ function mapMount() {
     MS.l.forEach((o) => {
       if (o.lat == null) return;
       const s = st(o);
+      // Details (place name · ward · LGA, status, GPS, actions) show on click — map stays uncluttered at rest.
       L.circleMarker([o.lat, o.lng], ic(o.streaming ? "red" : s == "Live" ? "" : s == "Idle" ? "amber" : "grey"))
         .addTo(mgrp)
         .bindPopup(
