@@ -58,6 +58,13 @@ echo "== 5/5 rebuild app + recreate coturn =="
 docker compose up -d --build app
 COMPOSE_PROFILES=turn docker compose up -d coturn
 sleep 4
+# coturn runs non-root (nobody); make the cert/key readable by its own user, then
+# restart so the TLS listener can load them (keeps the key out of world-read).
+CUID=$(docker exec collation-coturn-1 id -u 2>/dev/null || echo 65534)
+chown "$CUID":"$CUID" turn-certs/tls.crt turn-certs/tls.key 2>/dev/null || true
+chmod 644 turn-certs/tls.crt; chmod 640 turn-certs/tls.key
+docker restart collation-coturn-1 >/dev/null 2>&1 || true
+sleep 3
 echo "---- coturn status ----"
 docker ps --filter name=coturn --format '{{.Names}} {{.Status}}'
 echo "---- coturn log (tls / 5349 / errors) ----"
