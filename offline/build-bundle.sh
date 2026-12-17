@@ -80,7 +80,7 @@ echo "    staged installers: $(ls "$bundle/installers" 2>/dev/null | tr '\n' ' '
 
 # Manifest: exact image list + checksums, so the offline operator can verify the transfer.
 {
-  echo "State Security — Kano appliance (air-gapped)"
+  echo "My Situation Room — Kano appliance (air-gapped)"
   echo "built: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "app image: $APP_TAG"
   printf 'third-party: %s\n' "${THIRD_PARTY[@]}"

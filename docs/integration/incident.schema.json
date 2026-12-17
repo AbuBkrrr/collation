@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mysituationroom.com.ng/schemas/incident.json",
-  "title": "State Security — Incident envelope",
-  "description": "The canonical incident object exchanged between State Security and a partner agency. State Security SENDS this shape to a partner's webhook (outbound), and ACCEPTS a compatible shape on its inbound ingest endpoint. On inbound, a partner may send its own field names and State Security maps them via a per-partner field_map; the fields below are the native names.",
+  "title": "My Situation Room — Incident envelope",
+  "description": "The canonical incident object exchanged between My Situation Room and a partner agency for joint coordination. My Situation Room SENDS this shape to a partner's webhook (outbound), and ACCEPTS a compatible shape on its inbound ingest endpoint. On inbound, a partner may send its own field names and My Situation Room maps them via a per-partner field_map; the fields below are the native names.",
   "type": "object",
   "required": ["type"],
   "properties": {
     "source": {
       "type": "string",
-      "description": "Originating system. State Security always sends \"statesecurity\". Ignored on inbound.",
+      "description": "Originating system. My Situation Room always sends \"mysituationroom\". Ignored on inbound.",
       "examples": ["mysituationroom"]
     },
     "kind": {
@@ -23,7 +23,7 @@
     },
     "id": {
       "type": ["integer", "null"],
-      "description": "State Security's internal incident id (outbound only)."
+      "description": "My Situation Room's internal incident id (outbound only)."
     },
     "type": {
       "type": "string",

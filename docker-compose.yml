@@ -70,9 +70,8 @@ services:
     ports: ["80:80", "443:443"]
     environment:
       DOMAIN: ${DOMAIN}
-      SITE_DOMAIN: ${SITE_DOMAIN:-}
       CADDY_TLS: ${CADDY_TLS:-}
-    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./public-site:/srv/public:ro", "caddydata:/data"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddydata:/data"]
     depends_on: [app, livekit]
   egress:            # YouTube/Facebook/Twitch restream (enabled by COMPOSE_PROFILES=restream)
     image: livekit/egress:v1.14.1

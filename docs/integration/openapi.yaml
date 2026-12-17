@@ -118,7 +118,7 @@ x-partner-webhook:
   body:
     $ref: "./incident.schema.json"
   example:
-    source: "statesecurity"
+    source: "mysituationroom"
     kind: "incidents"
     event: "created"
     id: 123
